@@ -255,7 +255,7 @@ def test_population_outcome_scaling_reuses_factors_after_group_alignment(trainin
 @pytest.mark.parametrize("operation", ["transform", "inverse_transform"])
 def test_population_outcome_scaling_rejects_changed_population_without_scaled_media(training_data, operation):
     fitted = fit_data_scaling(training_data, scale_outcome="population", media_method=None)
-    prediction = deepcopy(training_data)
+    prediction = deepcopy(training_data) if operation == "transform" else fitted.transform(training_data)
     prediction.arrays["population"][0] += 1
     with pytest.raises(ValueError, match="population"):
         getattr(fitted, operation)(prediction)
@@ -265,9 +265,10 @@ def test_population_outcome_scaling_rejects_changed_population_without_scaled_me
 def test_population_outcome_scaling_accepts_training_population_rounded_to_float32(training_data, operation):
     training_data.arrays["population"] = np.array([39.538223, 29.145505])
     fitted = fit_data_scaling(training_data, scale_outcome="population", media_method=None)
-    rounded = deepcopy(training_data)
-    rounded.arrays["population"] = training_data.arrays["population"].astype(np.float32)
-    expected = getattr(fitted, operation)(training_data).arrays["outcome"]
+    source = training_data if operation == "transform" else fitted.transform(training_data)
+    rounded = deepcopy(training_data) if operation == "transform" else fitted.transform(training_data)
+    rounded.arrays["population"] = source.arrays["population"].astype(np.float32)
+    expected = getattr(fitted, operation)(source).arrays["outcome"]
 
     result = getattr(fitted, operation)(rounded).arrays["outcome"]
 
@@ -278,7 +279,7 @@ def test_population_outcome_scaling_accepts_training_population_rounded_to_float
 def test_population_outcome_scaling_rejects_integer_population_that_truncates_training_values(training_data, operation):
     training_data.arrays["population"] = np.array([10.5, 20.0])
     fitted = fit_data_scaling(training_data, scale_outcome="population", media_method=None)
-    prediction = deepcopy(training_data)
+    prediction = deepcopy(training_data) if operation == "transform" else fitted.transform(training_data)
     prediction.arrays["population"] = np.array([10, 20])
     with pytest.raises(ValueError, match="population"):
         getattr(fitted, operation)(prediction)
@@ -434,7 +435,7 @@ def test_fitted_data_scaling_does_not_retain_training_observation_buffers():
 @pytest.mark.parametrize("operation", ["transform", "inverse_transform"])
 def test_population_adjusted_scaling_rejects_changed_population(training_data, operation):
     fitted = fit_data_scaling(training_data, adjust_population=True)
-    prediction = deepcopy(training_data)
+    prediction = deepcopy(training_data) if operation == "transform" else fitted.transform(training_data)
     prediction.arrays["population"][0] += 1
     with pytest.raises(ValueError, match="population"):
         getattr(fitted, operation)(prediction)
@@ -658,6 +659,15 @@ def test_declared_scalings_tag_scaled_data_and_inversion_clears_the_tag(training
         other.inverse_transform(scaled)
     with pytest.raises(ValueError, match="already been scaled"):
         Data(scaled, scaling={"media": declared})
+
+
+@pytest.mark.parametrize("restored", [False, True], ids=["raw", "restored"])
+def test_data_scaling_rejects_inverse_transform_of_unscaled_data(training_data, restored):
+    fitted = fit_data_scaling(training_data)
+    unscaled = fitted.inverse_transform(fitted.transform(training_data)) if restored else training_data
+
+    with pytest.raises(ValueError, match="have not been scaled"):
+        fitted.inverse_transform(unscaled)
 
 
 def test_mapping_of_fitted_transformations_matches_them_without_the_population_check(training_data):
