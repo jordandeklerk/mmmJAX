@@ -188,8 +188,8 @@ class DataScaling:
 
         Supplied groups and columns are matched to their training order as in
         :meth:`transform`. Restored arrays stay floating-point even where the
-        original inputs were integers. Data scaled by a different
-        ``DataScaling`` raises an error.
+        original inputs were integers. Data that was never scaled raises an
+        error, and so does data scaled by a different ``DataScaling``.
 
         Parameters
         ----------
@@ -212,6 +212,8 @@ class DataScaling:
                 raise ValueError("These inputs have already been scaled. Supply raw prepared data to transform")
             if data._scaling is not self:
                 raise ValueError("These inputs use different fitted scales. Invert them with their original scaling")
+        elif inverse:
+            raise ValueError("These inputs have not been scaled. Supply the data that transform returned")
         aligned = data._align_to(self._layout)
         if (
             self._population is not None

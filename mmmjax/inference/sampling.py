@@ -1379,6 +1379,8 @@ def _result_data(model: Model) -> PreparedData | None:
         rf_channels=layout.rf_channels,
         organic_rf_channels=layout.organic_rf_channels,
         frequency=training.frequency,
+        # The model holds its inputs after scaling, so the snapshot says so and analyses can restore original units.
+        _scaling=training.scaling,
     )
 
 
