@@ -185,6 +185,7 @@ def test_truncated_normal_log_probability_reference_uses_natural_bounds() -> Non
     assert jnp.array_equal(result, expected)
 
 
+@pytest.mark.slow
 def test_dirichlet_log_probability_reference_batches_concentrations() -> None:
     positive_values = jnp.linspace(0.5, 1.5, 2 * 3 * 4).reshape(2, 3, 4)
     value = positive_values / jnp.sum(positive_values, axis=-1, keepdims=True)
@@ -213,6 +214,7 @@ def test_dirichlet_log_probability_reference_batches_concentrations() -> None:
     np.testing.assert_allclose(result_gradient, expected_gradient, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_dirichlet_log_probability_reference_restores_multiple_batch_axes() -> None:
     positive_values = jnp.linspace(0.5, 1.5, 2 * 3 * 2 * 3 * 4).reshape(2, 3, 2, 3, 4)
     value = positive_values / jnp.sum(positive_values, axis=-1, keepdims=True)
@@ -308,6 +310,7 @@ def test_multinomial_log_probability_reference_gradients_match_closed_form() -> 
     )
 
 
+@pytest.mark.slow
 def test_multinomial_rng_references_match_public_jax() -> None:
     key = jax.random.key(0)
     probabilities = jnp.array([[0.2, 0.3, 0.5], [0.1, 0.25, 0.65]])
@@ -408,6 +411,7 @@ def test_bernoulli_benchmark_tails_match_scipy_and_jax(name, operation, input_se
         )
 
 
+@pytest.mark.slow
 def test_bernoulli_rng_references_match_public_operations() -> None:
     probabilities = jnp.array([0.0, 0.2, 0.8, 1.0])
     logits = jnp.array([-17.0, 0.0, 17.0])
@@ -464,6 +468,7 @@ def test_binomial_log_probability_references_match_public_operations() -> None:
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", ["binomial", "binomial_logit"])
 @pytest.mark.parametrize("operation", ["logcdf", "logsf"])
 @pytest.mark.parametrize("input_set", ["ordinary", "tail"])
@@ -644,6 +649,7 @@ def test_negative_binomial_log_probability_references_match_jax_and_scipy() -> N
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", ["negative_binomial", "negative_binomial_log"])
 @pytest.mark.parametrize("operation", ["logcdf", "logsf"])
 @pytest.mark.parametrize("input_set", ["ordinary", "tail"])
@@ -700,6 +706,7 @@ def test_negative_binomial_benchmark_tails_match_scipy_and_jax(name, operation, 
         assert np.all(values > 0)
 
 
+@pytest.mark.slow
 def test_negative_binomial_rng_references_use_gamma_poisson_mixture() -> None:
     key = jax.random.key(0)
     means = jnp.array([0.5, 3.0, 20.0])
@@ -769,6 +776,7 @@ def test_poisson_log_probability_references_match_public_operations() -> None:
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", ["poisson", "poisson_log"])
 @pytest.mark.parametrize("operation", ["logcdf", "logsf"])
 @pytest.mark.parametrize("input_set", ["ordinary", "tail"])
@@ -923,6 +931,7 @@ def test_mmmjax_cauchy_log_probabilities_match_jax_and_scipy(operation: str) -> 
     _assert_scipy_tail_close(result, scipy_result)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("operation", ["logcdf", "logsf"])
 def test_mmmjax_cauchy_benchmark_tails_match_scipy(operation: str) -> None:
     distribution = DISTRIBUTIONS_BY_NAME["cauchy"]
@@ -1079,6 +1088,7 @@ def test_mmmjax_laplace_log_probability_gradients_match_jax(
         _assert_close(result_jacobian, jax_jacobian)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("operation", ["logcdf", "logsf"])
 def test_mmmjax_laplace_benchmark_tails_match_jax_and_scipy(operation: str) -> None:
     negative_log_probabilities = jnp.array([4.0, 8.0, 16.0, 32.0])
@@ -1160,6 +1170,7 @@ def test_mmmjax_uniform_log_probability_gradients_match_jax(operation: str, diff
         _assert_close(result_jacobian, jax_jacobian)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("operation", ["logcdf", "logsf"])
 def test_mmmjax_uniform_deep_tail_values_and_parameter_gradients_match_jax(operation: str) -> None:
     negative_log_probabilities = jnp.array([4.0, 8.0, 16.0, 32.0])
@@ -1251,6 +1262,7 @@ def test_mmmjax_half_normal_log_probability_hessian_matches_distribution_identit
     np.testing.assert_allclose(result, expected, rtol=tolerance, atol=tolerance)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("dtype", "standardized_value"),
     [
@@ -1337,6 +1349,7 @@ def test_mmmjax_log_probability_second_derivatives_match_jax(distribution: str, 
     _assert_close(result, jax_result)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("dtype", "magnitude", "scale"),
     [
@@ -1415,6 +1428,7 @@ def test_mmmjax_lognormal_deep_tail_gradients_match_scipy_mills_ratio(operation:
     _assert_scipy_tail_close(reverse, expected)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("name", "parameters"),
     [

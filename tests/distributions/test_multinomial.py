@@ -26,6 +26,7 @@ from mmmjax import (
 )
 
 
+@pytest.mark.slow
 def test_multinomial_logpmf_matches_scipy_across_broadcast_batches() -> None:
     values = np.array([[[2, 1, 0]], [[1, 3, 1]]], dtype=np.int32)
     probabilities = np.array(
@@ -107,6 +108,7 @@ def test_multinomial_logpmfs_support_vmap() -> None:
     np.testing.assert_allclose(logit_result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_one_draw_multinomial_matches_categorical() -> None:
     values = jnp.eye(3, dtype=jnp.int32)
     categories = jnp.arange(3)
@@ -127,6 +129,7 @@ def test_one_draw_multinomial_matches_categorical() -> None:
     )
 
 
+@pytest.mark.slow
 def test_two_category_multinomial_matches_binomial() -> None:
     successes = jnp.array([0, 2, 7])
     trials = jnp.array([4, 5, 7])
@@ -150,6 +153,7 @@ def test_two_category_multinomial_matches_binomial() -> None:
     )
 
 
+@pytest.mark.slow
 def test_multinomial_probability_mass_normalizes() -> None:
     values = jnp.asarray(_count_compositions(total=4, categories=3))
     probabilities = jnp.array([0.2, 0.3, 0.5])
@@ -162,6 +166,7 @@ def test_multinomial_probability_mass_normalizes() -> None:
     np.testing.assert_allclose(logit_total, 1, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_multinomial_functions_return_scalar_sums() -> None:
     values = jnp.array([[2, 1, 0], [1, 3, 1]])
     probabilities = jnp.array([0.25, 0.25, 0.5])
@@ -177,6 +182,7 @@ def test_multinomial_functions_return_scalar_sums() -> None:
     np.testing.assert_allclose(logit_result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_multinomial_probability_derivatives_match_closed_form() -> None:
     values = jnp.array([[2, 1, 0], [1, 3, 3]])
     probabilities = jnp.array([0.2, 0.3, 0.5])
@@ -193,6 +199,7 @@ def test_multinomial_probability_derivatives_match_closed_form() -> None:
     np.testing.assert_allclose(hessian, expected_hessian, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_multinomial_logit_derivatives_match_closed_form() -> None:
     values = jnp.array([[2, 1, 0], [1, 3, 3]])
     logits = jnp.array([-1.0, 0.5, 2.0])
@@ -235,6 +242,7 @@ def test_multinomial_logpmfs_require_nonnegative_integer_counts(
     assert jnp.isnan(result[6])
 
 
+@pytest.mark.slow
 def test_multinomial_logpmf_rejects_invalid_probabilities_before_count_support() -> None:
     values = jnp.array([-1, 2, 3])
     probabilities = jnp.array(
@@ -253,6 +261,7 @@ def test_multinomial_logpmf_rejects_invalid_probabilities_before_count_support()
     assert jnp.all(jnp.isnan(result[1:]))
 
 
+@pytest.mark.slow
 def test_multinomial_logpmf_uses_dtype_specific_simplex_tolerance() -> None:
     values = jnp.array([1, 2, 3])
     accepted = jnp.array([0.2, 0.3, 0.5 + 5e-7], dtype=jnp.float32)
@@ -292,6 +301,7 @@ def test_multinomial_logit_logpmf_rejects_undefined_logits_before_count_support(
     assert jnp.all(jnp.isnan(result[1:]))
 
 
+@pytest.mark.slow
 def test_invalid_multinomial_parameter_batches_have_zero_cotangents() -> None:
     values = jnp.array([2, 1, 0])
     probabilities = jnp.array([[0.25, 0.25, 0.5], [0.2, 0.3, 0.4]])
@@ -325,6 +335,7 @@ def test_multinomial_boundaries_and_degenerate_events() -> None:
     assert multinomial_logit_logpmf(jnp.array([8]), jnp.array([2.0])) == 0
 
 
+@pytest.mark.slow
 def test_multinomial_probability_boundary_derivatives_match_closed_form() -> None:
     values = jnp.array([0, 2, 3])
     probabilities = jnp.array([0.0, 0.4, 0.6])
@@ -338,6 +349,7 @@ def test_multinomial_probability_boundary_derivatives_match_closed_form() -> Non
     np.testing.assert_allclose(hessian, expected_hessian, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_multinomial_logit_mask_derivatives_match_limiting_values() -> None:
     values = jnp.array([1, 1, 1])
     logits = jnp.array([-jnp.inf, 0.0, jnp.log(2.0)])
@@ -518,6 +530,7 @@ def test_multinomial_logpmfs_remain_accurate_for_large_counts() -> None:
         )
 
 
+@pytest.mark.slow
 def test_multinomial_logpmf_preserves_float32_simplex_residual_at_large_counts() -> None:
     values = np.full(10, 200_000_000, dtype=np.int32)
     probabilities = np.full(10, 0.1, dtype=np.float32)
@@ -547,6 +560,7 @@ def test_multinomial_logpmfs_preserve_small_counts_beside_float32_boundary() -> 
     assert jnp.isneginf(multinomial_logit_logpmf(values, logits))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "parameters"),
     [
@@ -571,6 +585,7 @@ def test_multinomial_rngs_preserve_sample_batch_and_event_axes(function, paramet
     assert jnp.array_equal(jnp.sum(result, axis=-1), expected_totals)
 
 
+@pytest.mark.slow
 def test_multinomial_rng_matches_backend_when_largest_category_is_last() -> None:
     key = jax.random.key(8)
     trials = jnp.array([5, 11])
@@ -586,6 +601,7 @@ def test_multinomial_rng_matches_backend_when_largest_category_is_last() -> None
     assert jnp.array_equal(result, expected)
 
 
+@pytest.mark.slow
 def test_multinomial_rng_matches_analytic_moments() -> None:
     sample_size = 30_000
     trials = 20
@@ -613,6 +629,7 @@ def test_multinomial_rng_matches_analytic_moments() -> None:
     assert np.all(np.abs(sample_covariance - expected_covariance) <= 6 * covariance_standard_error)
 
 
+@pytest.mark.slow
 def test_multinomial_rngs_handle_zero_trials_and_deterministic_events() -> None:
     probabilities = jnp.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
     logits = jnp.array([[0.0, -jnp.inf, -jnp.inf], [-jnp.inf, -jnp.inf, 0.0]])
@@ -642,6 +659,7 @@ def test_multinomial_rngs_handle_zero_trials_and_deterministic_events() -> None:
     assert jnp.array_equal(logit_samples, deterministic_samples)
 
 
+@pytest.mark.slow
 def test_single_category_multinomial_rng_returns_every_trial() -> None:
     trials = jnp.array([0, 3, 7])
 
@@ -653,6 +671,7 @@ def test_single_category_multinomial_rng_returns_every_trial() -> None:
     assert jnp.array_equal(logit_result, expected)
 
 
+@pytest.mark.slow
 def test_multinomial_rngs_preserve_the_largest_exact_float32_trial_count() -> None:
     trials = 16_777_216
 
@@ -664,6 +683,7 @@ def test_multinomial_rngs_preserve_the_largest_exact_float32_trial_count() -> No
     assert jnp.array_equal(logit_result, expected)
 
 
+@pytest.mark.slow
 def test_multinomial_logit_rng_preserves_rare_categories_in_either_order() -> None:
     key = jax.random.key(12)
     logits = jnp.array([17.0, 0.0])
@@ -675,6 +695,7 @@ def test_multinomial_logit_rng_preserves_rare_categories_in_either_order() -> No
     assert jnp.sum(result[..., 1]) > 0
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "parameters"),
     [
@@ -711,6 +732,7 @@ def test_multinomial_rngs_raise_targeted_event_shape_errors(function, parameters
         function(jax.random.key(0), parameters, 5)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dtype", [jnp.float16, jnp.bfloat16])
 def test_multinomial_rngs_compute_with_float32_for_low_precision_inputs(dtype) -> None:
     key = jax.random.key(5)

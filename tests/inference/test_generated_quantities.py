@@ -353,6 +353,7 @@ def test_log_prior_axes_follow_parameter_names_not_matching_shapes(results, expl
         np.testing.assert_array_equal(evaluated["log_prior"][name], -results["posterior"]["scale"])
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("batch_size", [1, 4, 64])
 def test_prior_log_densities_preserve_batch_axes_and_reduce_distribution_events(batch_size):
     def forbidden_density(data, **parameters):

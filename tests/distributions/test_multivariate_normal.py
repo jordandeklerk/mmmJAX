@@ -30,6 +30,7 @@ def test_diagonal_covariance_matches_independent_normals():
     np.testing.assert_allclose(result, normal_logpdf(values, 0.0, scales).sum(axis=-1), rtol=3e-6)
 
 
+@pytest.mark.slow
 def test_multivariate_normal_broadcasts_batches_not_event_axes(scale_tril):
     values = jnp.arange(12.0).reshape(4, 1, 3) / 4
     means = jnp.arange(6.0).reshape(2, 3) / 3

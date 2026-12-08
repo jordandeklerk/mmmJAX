@@ -297,6 +297,7 @@ def test_optimize_budget_rejects_nonfinite_responses_hidden_by_custom_utility():
         _optimize(model, results, utility_function=jnp.nanmean)
 
 
+@pytest.mark.slow
 def test_optimize_budget_defaults_to_reference_total_and_proportional_media():
     model, results, _ = _problem()
     allocation = optimize_budget(model, results, quantity="expected")
@@ -1267,6 +1268,7 @@ def test_optimize_budget_uses_separate_spending_and_carryover_measurement_period
             )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("infer_budget", [False, True])
 def test_optimize_budget_recomputes_media_transformations_with_fitted_group_scaling(infer_budget):
     rows = []
@@ -1435,6 +1437,7 @@ def _breakdown_problem(*, compound_groups=False):
     return model, results, media, coefficient
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("by", ["time", "group", ("group", "time")])
 @pytest.mark.parametrize("include_metrics", [False, True])
 def test_optimize_budget_breakdowns_preserve_joint_allocation_and_aggregate_utility(by, include_metrics):
@@ -1552,6 +1555,7 @@ def test_optimize_budget_rejects_invalid_breakdown_before_solver(monkeypatch, by
         _optimize(model, results, by=by)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("channels", [None, ["email", "video"]])
 @pytest.mark.parametrize("exposure_per_spend", [1.0, 2.0])
 def test_optimize_budget_reports_paired_channel_metrics_at_each_joint_allocation(channels, exposure_per_spend):

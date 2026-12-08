@@ -235,6 +235,7 @@ def test_plot_adstock_passes_max_lag_only_to_functions_that_take_it():
     np.testing.assert_allclose(weights.to_numpy(), expected, rtol=3e-6, atol=0)
 
 
+@pytest.mark.slow
 def test_transform_plots_give_the_most_populous_groups_panels():
     results = _half_saturation([[1.0, 2.0]] * 5, population=[10, 50, 20, 40, 30])
     hill = functools.partial(hill_saturation, slope=1.0)

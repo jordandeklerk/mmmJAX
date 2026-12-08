@@ -73,6 +73,7 @@ def test_synthetic_api_is_exported_and_result_is_frozen(grouped_data):
         grouped_data.frame = pd.DataFrame()
 
 
+@pytest.mark.slow
 def test_generator_works_without_polars():
     script = textwrap.dedent(
         """
@@ -286,6 +287,7 @@ def test_baseline_is_positive_smooth_and_nonperiodic(groups):
         assert not np.allclose(relative_paths[:, 0], relative_paths[:, 1])
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("groups", [None, ("west", "east")])
 def test_contributions_match_independent_convolution_and_public_transformations(groups):
     truth = simulate_data(seed=37, n_periods=30, groups=groups).truth
@@ -395,6 +397,7 @@ def test_catalog_activity_distinguishes_always_on_media_from_inactive_flights(gr
             np.testing.assert_array_equal(spend == 0, exposure == 0)
 
 
+@pytest.mark.slow
 def test_seed_controls_reproducibility_without_touching_numpy_global_rng():
     first = simulate_data(seed=5, n_periods=20)
     second = simulate_data(seed=5, n_periods=20)

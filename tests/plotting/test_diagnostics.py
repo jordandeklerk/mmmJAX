@@ -516,6 +516,7 @@ def test_plot_trace_dist_names_each_row_once_under_its_density():
     plt.close("all")
 
 
+@pytest.mark.slow
 def test_grid_diagnostics_grow_taller_with_their_rows_of_panels():
     rank = plot_rank(_large()).viz["figure"].item()
     wrapped = plot_rank(_large(), col_wrap=2).viz["figure"].item()
@@ -895,6 +896,7 @@ def _sensitive(count=30, *, log_prior=False):
     return xr.DataTree.from_dict(groups), priors
 
 
+@pytest.mark.slow
 def test_plot_psense_keeps_the_parameters_most_sensitive_to_the_priors():
     results, priors = _sensitive()
 
@@ -908,6 +910,7 @@ def test_plot_psense_keeps_the_parameters_most_sensitive_to_the_priors():
     plt.close("all")
 
 
+@pytest.mark.slow
 def test_plot_psense_counts_one_quantity_given_as_a_string_as_one_column():
     results, priors = _sensitive(count=15)
 
@@ -940,6 +943,7 @@ def test_plot_psense_reads_the_log_prior_of_results_without_priors():
     plt.close("all")
 
 
+@pytest.mark.slow
 def test_plot_psense_cuts_long_tails_from_view():
     results, priors = _sensitive(count=3)
     heavy = np.exp(2.0 * results["posterior"].to_dataset()["sigma"].values)

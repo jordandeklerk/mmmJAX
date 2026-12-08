@@ -342,6 +342,7 @@ def test_response_curves_recompute_transformed_data_for_each_spending_level():
     assert not np.allclose(curves["response"].isel(multiplier=0), curves["response"].isel(multiplier=2))
 
 
+@pytest.mark.slow
 def test_budget_optimization_recomputes_transformed_data_for_candidate_allocations():
     reference, fixed, results = _budget_models(_data())
     options = {"budget": 10.0, "quantity": "expected", "bounds": (0.0, 20.0)}

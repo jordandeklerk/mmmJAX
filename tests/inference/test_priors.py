@@ -196,6 +196,7 @@ def test_declared_shape_uses_requested_precision_for_rng_parameters():
         assert samples.dtype == jnp.float64
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("distribution", "parameters"),
     [
@@ -215,6 +216,7 @@ def test_vector_events_keep_batch_axes_and_full_declared_shape(distribution, par
         np.testing.assert_allclose(samples.sum(-1), 1.0, rtol=1e-6)
 
 
+@pytest.mark.slow
 def test_multivariate_normal_broadcasts_different_parameter_batches():
     prior = Prior(
         dist.multivariate_normal,
@@ -226,6 +228,7 @@ def test_multivariate_normal_broadcasts_different_parameter_batches():
     assert prior.logpdf(samples).shape == (2, 4)
 
 
+@pytest.mark.slow
 def test_lkj_dimension_is_inferred_from_declaration_or_bound_for_direct_sampling():
     prior = Prior(dist.lkj_cholesky, concentration=jnp.array([1.0, 2.0]))
     samples = prior._sample(jax.random.key(11), (4, 2, 3, 3), jnp.float32)
@@ -244,6 +247,7 @@ def test_lkj_dimension_is_inferred_from_declaration_or_bound_for_direct_sampling
         bound._validate_shape((2, 2))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("distribution", "parameters"),
     [(dist.categorical, {"probabilities": [0.2, 0.8]}), (dist.categorical_logit, {"logits": [-1.0, 1.0]})],
@@ -257,6 +261,7 @@ def test_categorical_parameter_event_axis_is_not_a_value_axis(distribution, para
     assert np.isin(samples, [0, 1]).all()
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("distribution", "parameters"),
     [(dist.multinomial, {"probabilities": [0.2, 0.8]}), (dist.multinomial_logit, {"logits": [-1.0, 1.0]})],
@@ -511,6 +516,7 @@ def logistic_rng(key, location, scale, *, sample_shape=()):
     return location + scale * (jnp.log(uniform) - jnp.log1p(-uniform))
 
 
+@pytest.mark.slow
 def test_custom_distribution_settings_with_mixed_batch_shapes_draw_per_channel_priors():
     frame = pl.DataFrame(
         {"week": [1, 2, 3], "sales": [1.0, 2.0, 3.0], "video": [4.0, 1.0, 3.0], "search": [2.0, 2.0, 1.0]}
@@ -543,6 +549,7 @@ def test_custom_distribution_settings_with_mixed_batch_shapes_draw_per_channel_p
     assert prior._sample(jax.random.key(0), (2,), jnp.float32).shape == (2,)
 
 
+@pytest.mark.slow
 def test_custom_mixture_density_matches_component_sum_and_draw_frequencies():
     mixture = custom_distribution(mixture_logpdf, mixture_rng, name="normal_mixture")
     prior = Prior(mixture, weight=0.8, location1=-3.0, location2=3.0, scale=0.5)

@@ -91,6 +91,7 @@ def test_selection_supports_vmap_and_derivatives_on_original_channel_positions()
     np.testing.assert_array_equal(jax.jit(jax.hessian(selected_square_sum))(values[0]), np.diag([2, 0, 2]))
 
 
+@pytest.mark.slow
 def test_selected_channel_groups_can_receive_different_explicit_prior_families():
     channels = ("search", "video", "audio")
     values = jnp.asarray([[0.4, 0.8, 1.0], [0.7, 0.5, 1.2]])

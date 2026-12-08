@@ -26,6 +26,7 @@ from mmmjax import (
 )
 
 
+@pytest.mark.slow
 def test_poisson_logpmf_matches_scipy_across_support_and_broadcasting() -> None:
     values = np.array([[-1.0], [0.0], [1.0], [5.0], [0.5], [np.nan]], dtype=np.float32)
     rates = np.array([0.0, 0.2, 3.0, 10.0], dtype=np.float32)
@@ -37,6 +38,7 @@ def test_poisson_logpmf_matches_scipy_across_support_and_broadcasting() -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=2e-6, equal_nan=True)
 
 
+@pytest.mark.slow
 def test_poisson_logpmf_matches_jax_on_ordinary_inputs() -> None:
     values = jnp.array([[0], [1], [3], [10]])
     rates = jnp.array([0.2, 1.0, 4.5, 20.0])
@@ -63,6 +65,7 @@ def test_poisson_logpmf_matches_known_values(value: int, rate: float, expected: 
     assert jnp.allclose(poisson_logpmf(value, rate), expected, rtol=2e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(("rate", "maximum_count"), [(0.0, 1), (0.2, 12), (3.0, 30), (20.0, 100)])
 def test_poisson_probability_mass_normalizes(rate: float, maximum_count: int) -> None:
     values = jnp.arange(maximum_count + 1)
@@ -71,6 +74,7 @@ def test_poisson_probability_mass_normalizes(rate: float, maximum_count: int) ->
     assert jnp.allclose(total_probability, 1, rtol=0, atol=2e-6)
 
 
+@pytest.mark.slow
 def test_poisson_logpmf_requires_exact_nonnegative_integer_values() -> None:
     values = jnp.array(
         [
@@ -182,6 +186,7 @@ def test_poisson_log_parameterization_matches_rate_parameterization() -> None:
     assert jnp.allclose(result, expected, rtol=3e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 def test_poisson_log_parameterization_matches_scipy() -> None:
     values = np.array([[0], [1], [4], [12]], dtype=np.float32)
     log_rates = np.array([-20.0, -2.0, 0.5, 3.0], dtype=np.float32)
@@ -292,6 +297,7 @@ def test_poisson_functions_reject_complex_arguments(function, arguments, argumen
         function(*arguments)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference"),
     [(poisson_logcdf, stats.poisson.logcdf), (poisson_logsf, stats.poisson.logsf)],
@@ -310,6 +316,7 @@ def test_poisson_tails_match_scipy_with_fractional_and_infinite_thresholds(funct
     np.testing.assert_allclose(compiled, expected, rtol=tolerance, atol=tolerance, equal_nan=True)
 
 
+@pytest.mark.slow
 def test_poisson_tails_match_public_jax_on_ordinary_inputs() -> None:
     values = jnp.array([[0.2], [1.5], [4.0], [12.8]])
     rates = jnp.array([0.5, 2.0, 10.0])
@@ -320,6 +327,7 @@ def test_poisson_tails_match_public_jax_on_ordinary_inputs() -> None:
     np.testing.assert_allclose(poisson_logsf(values, rates), expected_sf, rtol=4e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 def test_poisson_cdf_matches_a_finite_sum_of_probability_masses() -> None:
     values = np.arange(21)
     rates = np.array([0.2, 3.0, 12.0])
@@ -346,6 +354,7 @@ def test_poisson_tails_reject_complex_inputs(function, argument: str) -> None:
         function(**arguments)
 
 
+@pytest.mark.slow
 def test_poisson_tails_are_complementary_and_monotone() -> None:
     values = jnp.arange(-1, 31)
     logcdf = poisson_logcdf(values, 8.0)
@@ -356,6 +365,7 @@ def test_poisson_tails_are_complementary_and_monotone() -> None:
     np.testing.assert_allclose(jnp.logaddexp(logcdf, logsf), 0, atol=2e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference", "sign"),
     [(poisson_logcdf, stats.poisson.logcdf, -1), (poisson_logsf, stats.poisson.logsf, 1)],
@@ -389,6 +399,7 @@ def test_poisson_tail_threshold_derivatives_vanish_between_jumps(function) -> No
     np.testing.assert_array_equal(reverse, jnp.zeros_like(values))
 
 
+@pytest.mark.slow
 def test_poisson_zero_threshold_tails_match_exact_probabilities() -> None:
     rates = jnp.array([1e-20, 0.1, 2.0, 120.0])
     expected_sf = np.log(-np.expm1(-np.asarray(rates, dtype=np.float64)))
@@ -399,6 +410,7 @@ def test_poisson_zero_threshold_tails_match_exact_probabilities() -> None:
     assert jax.grad(poisson_logcdf, argnums=1)(0, 0.0) == -1
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [poisson_logcdf, poisson_logsf])
 def test_poisson_tail_constant_branches_have_zero_rate_gradients(function) -> None:
     values = jnp.array([-jnp.inf, -1.0, jnp.inf])
@@ -411,6 +423,7 @@ def test_poisson_tail_constant_branches_have_zero_rate_gradients(function) -> No
     np.testing.assert_array_equal(reverse, jnp.zeros_like(values))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference", "values", "rates"),
     [
@@ -461,6 +474,7 @@ def test_poisson_tail_threshold_dtype_does_not_promote_rate_dtype(function) -> N
     assert function(values, jnp.float32(2.0)).dtype == jnp.dtype(jnp.float32)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference", "rate_function"),
     [
@@ -483,6 +497,7 @@ def test_poisson_log_rate_tails_match_scipy_and_rate_parameterization(function, 
     np.testing.assert_allclose(result, rate_function(values, jnp.exp(log_rates)), rtol=tolerance, atol=tolerance)
 
 
+@pytest.mark.slow
 def test_poisson_log_rate_tails_match_public_jax_on_ordinary_inputs() -> None:
     values = jnp.array([0.5, 2.0, 8.2])
     log_rates = jnp.array([-1.0, 0.5, 2.0])
@@ -493,6 +508,7 @@ def test_poisson_log_rate_tails_match_public_jax_on_ordinary_inputs() -> None:
     np.testing.assert_allclose(poisson_log_logsf(values, log_rates), expected_sf, rtol=5e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference", "sign"),
     [(poisson_log_logcdf, stats.poisson.logcdf, -1), (poisson_log_logsf, stats.poisson.logsf, 1)],
@@ -518,6 +534,7 @@ def test_poisson_log_rate_tail_derivatives_match_analytic_formulas(function, ref
     np.testing.assert_allclose(curvature, expected_curvature, rtol=tolerance, atol=tolerance)
 
 
+@pytest.mark.slow
 def test_poisson_log_rate_tail_limits_and_nan_inputs() -> None:
     values = jnp.array([[-jnp.inf], [-0.5], [0.0], [2.0], [jnp.inf], [jnp.nan]])
     log_rates = jnp.array([-jnp.inf, 1000.0, jnp.inf, jnp.nan])
@@ -537,6 +554,7 @@ def test_poisson_log_rate_tail_limits_and_nan_inputs() -> None:
     np.testing.assert_equal(np.asarray(jax.jit(poisson_log_logsf)(values, log_rates)), np.asarray(expected_sf))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [poisson_log_logcdf, poisson_log_logsf])
 def test_poisson_log_rate_tail_masked_branches_have_zero_gradients(function) -> None:
     values = jnp.array([-jnp.inf, -1.0, jnp.inf])
@@ -549,6 +567,7 @@ def test_poisson_log_rate_tail_masked_branches_have_zero_gradients(function) -> 
     np.testing.assert_array_equal(reverse, jnp.zeros_like(log_rates))
 
 
+@pytest.mark.slow
 def test_poisson_log_rate_survival_preserves_rates_below_floating_point_range() -> None:
     counts = np.array([0, 2, 10])
     log_rates = np.array([-120.0, -1000.0, -120.0])
@@ -608,6 +627,7 @@ def test_poisson_rng_matches_expected_moments() -> None:
     assert jnp.allclose(jnp.var(samples), 2.5, rtol=0, atol=0.08)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "parameter"),
     [(poisson_rng, 2.5), (poisson_log_rng, jnp.log(2.5))],

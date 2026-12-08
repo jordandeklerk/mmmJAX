@@ -41,6 +41,7 @@ def test_beta_logpdf_matches_scipy_reference_grid() -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_beta_logpdf_gradients_match_analytic_reference_grid() -> None:
     values = np.array([0.01, 0.2, 0.5, 0.7, 0.99], dtype=np.float32)
     alphas = np.array([0.2, 1.0, 2.3, 8.0, 50.0], dtype=np.float32)
@@ -61,6 +62,7 @@ def test_beta_logpdf_gradients_match_analytic_reference_grid() -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("value", "alpha", "beta_parameter", "expected"),
     [
@@ -140,6 +142,7 @@ def test_beta_logpdf_broadcasts_arguments() -> None:
     assert jnp.allclose(beta(values, alphas, betas), jnp.sum(expected))
 
 
+@pytest.mark.slow
 def test_beta_homogeneous_ordinary_batch_matches_independent_references() -> None:
     values = jnp.linspace(0.05, 0.95, 12, dtype=jnp.float32).reshape(4, 3)
     alphas = jnp.array([0.2, 2.3, 7.5], dtype=jnp.float32)
@@ -181,6 +184,7 @@ def test_beta_homogeneous_ordinary_batch_matches_independent_references() -> Non
     np.testing.assert_allclose(tangent, expected_tangent, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_beta_logpdf_uses_boundary_limits() -> None:
     alphas = jnp.array([0.5, 1.0, 2.0])
     betas = jnp.array([0.5, 1.0, 2.0])
@@ -211,6 +215,7 @@ def test_beta_logpdf_enforces_support_and_propagates_nan() -> None:
     assert jnp.isnan(result[4])
 
 
+@pytest.mark.slow
 def test_beta_logpdf_rejects_invalid_parameters_before_support_check() -> None:
     invalid_parameters = jnp.array([0.0, -1.0, jnp.inf, jnp.nan])
 
@@ -228,6 +233,7 @@ def test_beta_logpdf_preserves_small_tail_terms() -> None:
     assert jnp.allclose(result, 45.051701859880914)
 
 
+@pytest.mark.slow
 def test_beta_logpdf_remains_accurate_for_concentrated_shapes() -> None:
     value = jnp.float32(0.5)
     alpha = jnp.float32(1e8)
@@ -282,6 +288,7 @@ def test_beta_logpdf_remains_accurate_at_extreme_float64_shapes() -> None:
     assert jnp.allclose(result, 23.1466331675757, rtol=1e-14, atol=0)
 
 
+@pytest.mark.slow
 def test_beta_is_differentiable_with_respect_to_value() -> None:
     values = jnp.array([0.1, 0.4, 0.8])
     expected = jnp.array([8.888888888888886, -2.9166666666666674, -16.875000000000004])
@@ -291,6 +298,7 @@ def test_beta_is_differentiable_with_respect_to_value() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 def test_beta_is_differentiable_with_respect_to_alpha() -> None:
     values = jnp.array([0.1, 0.4, 0.8])
 
@@ -299,6 +307,7 @@ def test_beta_is_differentiable_with_respect_to_alpha() -> None:
     assert jnp.allclose(result, 0.37621398802108175)
 
 
+@pytest.mark.slow
 def test_beta_is_differentiable_with_respect_to_beta() -> None:
     values = jnp.array([0.1, 0.4, 0.8])
 
@@ -316,6 +325,7 @@ def test_beta_logpdf_supports_forward_mode_differentiation() -> None:
     assert jnp.allclose(result, -0.72045548951)
 
 
+@pytest.mark.slow
 def test_beta_logpdf_supports_higher_order_differentiation() -> None:
     parameters = jnp.array([0.4, 2.3, 4.7], dtype=jnp.float32)
     expected = jnp.array(
@@ -345,6 +355,7 @@ def test_beta_logpdf_gradients_propagate_invalid_inputs(arguments) -> None:
     assert jnp.all(jnp.isnan(jnp.asarray(gradients)))
 
 
+@pytest.mark.slow
 def test_beta_can_be_vectorized_over_datasets() -> None:
     values = jnp.array([[0.1, 0.4], [0.5, 0.8]])
     alphas = jnp.array([1.5, 3.0])
@@ -358,6 +369,7 @@ def test_beta_can_be_vectorized_over_datasets() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 def test_beta_rng_uses_distribution_sampler() -> None:
     key = jax.random.key(42)
     alphas = jnp.array([0.5, 2.5], dtype=jnp.float32)
@@ -371,6 +383,7 @@ def test_beta_rng_uses_distribution_sampler() -> None:
     assert jnp.all((result >= 0) & (result <= 1))
 
 
+@pytest.mark.slow
 def test_beta_rng_uses_broadcast_parameter_shape() -> None:
     alphas = jnp.ones((2, 1))
     betas = jnp.ones(3)
@@ -380,6 +393,7 @@ def test_beta_rng_uses_broadcast_parameter_shape() -> None:
     assert result.shape == (4, 2, 3)
 
 
+@pytest.mark.slow
 def test_beta_rng_matches_distribution_moments() -> None:
     samples = beta_rng(jax.random.key(7), 2.0, 5.0, sample_shape=(50_000,))
 

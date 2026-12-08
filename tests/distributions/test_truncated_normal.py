@@ -20,6 +20,7 @@ from mmmjax import (
 from mmmjax.distributions._truncated_normal import _inverse_normal_logcdf
 
 
+@pytest.mark.slow
 def test_truncated_normal_logpdf_matches_scipy_across_broadcast_batches() -> None:
     values = np.array([[-1.25], [0.25], [2.5]], dtype=np.float32)
     locations = np.array([-0.5, 0.5, 1.0], dtype=np.float32)
@@ -80,6 +81,7 @@ def test_truncated_normal_returns_scalar_sum() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference"),
     [
@@ -146,6 +148,7 @@ def test_truncated_normal_log_probabilities_match_scipy_for_representative_bound
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_truncated_normal_log_probabilities_are_complements() -> None:
     values = jnp.linspace(6.001, 6.099, 21)
 
@@ -155,6 +158,7 @@ def test_truncated_normal_log_probabilities_are_complements() -> None:
     assert jnp.allclose(jnp.logaddexp(log_cdf, log_survival), 0, atol=1e-6)
 
 
+@pytest.mark.slow
 def test_truncated_normal_log_probabilities_handle_boundaries_and_nonfinite_values() -> None:
     values = jnp.array([-jnp.inf, -1.1, -1.0, 0.25, 2.0, 2.1, jnp.inf, jnp.nan])
 
@@ -171,6 +175,7 @@ def test_truncated_normal_log_probabilities_handle_boundaries_and_nonfinite_valu
     assert jnp.isnan(log_survival[7])
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [truncated_normal_logcdf, truncated_normal_logsf])
 def test_truncated_normal_log_probabilities_reject_invalid_parameters(function) -> None:
     locations = jnp.array([jnp.inf, -jnp.inf, jnp.nan])
@@ -197,6 +202,7 @@ def test_untruncated_log_probabilities_reduce_to_normal() -> None:
     assert jnp.allclose(log_survival, normal_logsf(values, 0.5, 1.7), rtol=3e-6, atol=0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "upper_tail"),
     [
@@ -232,6 +238,7 @@ def test_truncated_normal_log_probability_derivatives_match_closed_form(
     np.testing.assert_allclose(reverse, expected, rtol=rtol, atol=1e-4)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [truncated_normal_logcdf, truncated_normal_logsf])
 def test_truncated_normal_log_probabilities_support_higher_order_tail_derivatives(function) -> None:
     arguments = jnp.array([6.05, 0.0, 1.0, 6.0, 6.1])
@@ -246,6 +253,7 @@ def test_truncated_normal_log_probabilities_support_higher_order_tail_derivative
     assert jnp.all(jnp.isfinite(forward_over_reverse))
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not jax.enable_x64.value, reason="JAX 64-bit mode is disabled")
 @pytest.mark.parametrize(
     ("function", "upper_tail"),
@@ -271,6 +279,7 @@ def test_truncated_normal_tail_hessians_match_scipy_gradient_finite_differences(
     np.testing.assert_allclose(forward_over_reverse, expected, rtol=1e-5, atol=1e-6)
 
 
+@pytest.mark.slow
 def test_truncated_normal_logcdf_preserves_higher_derivatives_near_the_upper_bound() -> None:
     arguments = jnp.array([19.999998, 0.0, 1.0, -1.0, 20.0])
 
@@ -282,6 +291,7 @@ def test_truncated_normal_logcdf_preserves_higher_derivatives_near_the_upper_bou
     assert jnp.all(jnp.isfinite(result))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "upper_tail"),
     [
@@ -355,6 +365,7 @@ def test_truncated_normal_logpdf_supports_infinite_bounds() -> None:
     np.testing.assert_allclose(result[2], normal_logpdf(values[2], 0.0, 1.0), rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "arguments",
     [
@@ -377,6 +388,7 @@ def test_truncated_normal_logpdf_derivatives_match_closed_form(arguments) -> Non
     np.testing.assert_allclose(reverse, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_truncated_normal_logpdf_derivatives_are_finite_in_same_side_tail() -> None:
     arguments = jnp.array([6.05, 0.0, 1.0, 6.0, 6.1])
     expected = _scipy_logpdf_gradient(arguments)
@@ -391,6 +403,7 @@ def test_truncated_normal_logpdf_derivatives_are_finite_in_same_side_tail() -> N
     np.testing.assert_allclose(reverse, expected, rtol=3e-6, atol=1e-4)
 
 
+@pytest.mark.slow
 def test_truncated_normal_logpdf_supports_higher_order_tail_derivatives() -> None:
     arguments = jnp.array([6.05, 0.0, 1.0, 6.0, 6.1])
 
@@ -429,6 +442,7 @@ def test_truncated_normal_can_be_vectorized_over_datasets() -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_truncated_normal_rng_matches_scipy_quantiles_including_extreme_tails() -> None:
     locations = jnp.array([0.5, 1.0, -0.3, 0.3, 0.0, 0.0, 0.0, 0.0])
     scales = jnp.array([1.2, 0.5, 0.8, 1.5, 1.0, 1.0, 1.0, 1.0])
@@ -486,6 +500,7 @@ def test_inverse_normal_logcdf_matches_scipy_around_tail_approximation_boundary(
     np.testing.assert_allclose(result, expected, rtol=2e-14, atol=2e-14)
 
 
+@pytest.mark.slow
 def test_truncated_normal_rng_stays_strictly_inside_narrow_bounds_around_zero() -> None:
     lowers = jnp.array([0.0, -1e-5])
     uppers = jnp.array([1e-5, 0.0])
@@ -505,6 +520,7 @@ def test_truncated_normal_rng_stays_strictly_inside_narrow_bounds_around_zero() 
     assert np.all(result_numpy < np.asarray(uppers))
 
 
+@pytest.mark.slow
 def test_truncated_normal_rng_does_not_map_zero_probability_to_an_unbounded_tail() -> None:
     key = jax.random.key(4)
     sample_shape = (300_000,)
@@ -524,6 +540,7 @@ def test_truncated_normal_rng_does_not_map_zero_probability_to_an_unbounded_tail
     assert jnp.min(result) > -20
 
 
+@pytest.mark.slow
 def test_truncated_normal_rng_uses_broadcast_parameter_shape() -> None:
     locations = jnp.array([[0.0], [1.0]])
     scales = jnp.array([0.5, 1.0, 2.0])
@@ -545,6 +562,7 @@ def test_truncated_normal_rng_uses_broadcast_parameter_shape() -> None:
     assert jnp.all(result[..., :2] < uppers[:2])
 
 
+@pytest.mark.slow
 def test_truncated_normal_rng_can_be_jitted_with_dynamic_parameters() -> None:
     locations = jnp.array([0.0, 0.0, 0.0, 0.0])
     scales = jnp.array([1.0, 1.0, 1.0, 2.0])
@@ -568,6 +586,7 @@ def test_truncated_normal_rng_can_be_jitted_with_dynamic_parameters() -> None:
     np.testing.assert_allclose(result, expected, rtol=1e-6, atol=1e-6)
 
 
+@pytest.mark.slow
 def test_truncated_normal_rng_has_finite_pathwise_tail_gradients() -> None:
     key = jax.random.key(5)
 
@@ -579,6 +598,7 @@ def test_truncated_normal_rng_has_finite_pathwise_tail_gradients() -> None:
     assert jnp.all(jnp.isfinite(result))
 
 
+@pytest.mark.slow
 def test_truncated_normal_rng_is_deterministic_for_a_given_key() -> None:
     key, different_key = jax.random.split(jax.random.key(0))
 
@@ -603,6 +623,7 @@ def test_truncated_normal_rng_supports_empty_sample_dimension() -> None:
     assert result.shape == (0, 3, 2)
 
 
+@pytest.mark.slow
 def test_truncated_normal_rng_rejects_invalid_parameters() -> None:
     locations = jnp.array([0.0, jnp.inf, 0.0, 0.0, 0.0, 0.0, 0.0])
     scales = jnp.array([1.0, 1.0, 0.0, -1.0, jnp.inf, 1.0, 1.0])

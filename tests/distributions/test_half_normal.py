@@ -63,6 +63,7 @@ def test_half_normal_log_probabilities_match_scipy(function, reference, values: 
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=0)
 
 
+@pytest.mark.slow
 def test_half_normal_log_probabilities_are_complements() -> None:
     values = jnp.concatenate((jnp.asarray([0.0]), jnp.geomspace(1e-30, 40.0, 31)))
 
@@ -72,6 +73,7 @@ def test_half_normal_log_probabilities_are_complements() -> None:
     assert jnp.allclose(jnp.logaddexp(log_cdf, log_survival), 0, atol=2e-7)
 
 
+@pytest.mark.slow
 def test_half_normal_log_probabilities_broadcast_arguments() -> None:
     values = jnp.array([[0.0], [1.0]])
     scales = jnp.array([0.5, 1.0, 2.0])
@@ -103,6 +105,7 @@ def test_half_normal_log_probabilities_reject_invalid_scale(function) -> None:
     assert jnp.all(jnp.isnan(result))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "direction"),
     [(half_normal_logcdf, 1), (half_normal_logsf, -1)],

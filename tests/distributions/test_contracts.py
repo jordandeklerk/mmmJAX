@@ -179,6 +179,7 @@ def test_empty_batch_does_not_revalidate_parameters(log_density, arguments) -> N
     assert compiled == 0
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("dtype", "expected_dtype"),
     [(jnp.float16, jnp.float32), (jnp.bfloat16, jnp.float32), (jnp.float32, jnp.float32)],
@@ -260,6 +261,7 @@ def test_probability_functions_use_at_least_float32(dtype, expected_dtype) -> No
     assert uniform_logsf(values, dtype(0.0), dtype(1.0)).dtype == jnp.dtype(expected_dtype)
 
 
+@pytest.mark.slow
 def test_probability_functions_promote_integer_inputs_to_float32() -> None:
     values = jnp.array([0, 1], dtype=jnp.int32)
 
@@ -377,6 +379,7 @@ def test_python_scalar_rng_inputs_follow_jax_default_dtype(rng, arguments) -> No
     assert rng(jax.random.key(0), *arguments).dtype == expected_dtype
 
 
+@pytest.mark.slow
 def test_discrete_python_scalars_follow_probability_and_sample_dtypes() -> None:
     expected_probability_dtype = jnp.asarray(0.0).dtype
     key = jax.random.key(0)
@@ -415,6 +418,7 @@ def test_discrete_python_scalars_follow_probability_and_sample_dtypes() -> None:
     assert poisson_log_rng(key, 0.5).dtype == jnp.dtype(jnp.int32)
 
 
+@pytest.mark.slow
 def test_cumulative_functions_follow_jax_default_dtype_for_python_scalars() -> None:
     expected_dtype = jnp.asarray(0.0).dtype
 
@@ -440,6 +444,7 @@ def test_cumulative_functions_follow_jax_default_dtype_for_python_scalars() -> N
     assert uniform_logsf(0.5, 0.0, 1.0).dtype == expected_dtype
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not jax.enable_x64.value, reason="JAX 64-bit mode is disabled")
 def test_distribution_functions_support_float64() -> None:
     values = jnp.array([0.0, 1.0], dtype=jnp.float64)
@@ -614,6 +619,7 @@ def test_probability_functions_can_be_jitted(function, arguments) -> None:
     assert jnp.allclose(jax.jit(function)(*arguments), function(*arguments))
 
 
+@pytest.mark.slow
 def test_rngs_return_scalar_for_scalar_parameters() -> None:
     key = jax.random.key(0)
 
@@ -641,6 +647,7 @@ def test_rngs_return_scalar_for_scalar_parameters() -> None:
     assert uniform_rng(key, 0.0, 1.0).shape == ()
 
 
+@pytest.mark.slow
 def test_rngs_return_nan_for_invalid_parameters() -> None:
     key = jax.random.key(0)
 
@@ -726,6 +733,7 @@ def test_rngs_return_nan_for_invalid_parameters() -> None:
     assert jnp.all(jnp.isnan(uniform_result[1:]))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dtype", [jnp.float16, jnp.bfloat16])
 def test_rngs_compute_with_float32_for_low_precision_parameters(dtype) -> None:
     key = jax.random.key(0)
@@ -805,6 +813,7 @@ def test_rngs_compute_with_float32_for_low_precision_parameters(dtype) -> None:
     assert jnp.array_equal(uniform_result, expected_uniform)
 
 
+@pytest.mark.slow
 def test_rngs_can_be_jitted() -> None:
     key = jax.random.key(0)
     compiled_bernoulli = jax.jit(partial(bernoulli_rng, probability=0.4, sample_shape=(2,)))
@@ -852,6 +861,7 @@ def test_rngs_can_be_jitted() -> None:
     assert jnp.array_equal(compiled_uniform(key), uniform_rng(key, 0.0, 1.0, sample_shape=(2,)))
 
 
+@pytest.mark.slow
 def test_rngs_can_be_vectorized_over_keys() -> None:
     keys = jax.random.split(jax.random.key(0), 3)
 

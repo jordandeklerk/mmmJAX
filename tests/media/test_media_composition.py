@@ -238,6 +238,7 @@ def _reference(position, media, times):
     return mean, paid, annual, prior + adjustment, parameters["sigma"]
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("keyword_only_generation", [False, True])
 def test_explicit_media_and_seasonality_match_full_density_gradients_and_generated_breakdowns(
     keyword_only_generation, media_values
@@ -277,6 +278,7 @@ def test_explicit_media_and_seasonality_match_full_density_gradients_and_generat
     np.testing.assert_allclose(generated["draw"], mean + sigma * noise, rtol=4e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 def test_posterior_vmap_evaluates_dynamic_prediction_media_and_parameters(media_values):
     model = _model(_data(media_values))
     draws = jax.tree.map(lambda value: jnp.stack((value, value + 0.1)), _position())
@@ -568,6 +570,7 @@ def _rf_reference(parameters, arrays, periods):
     return {**results, "mean": mean}
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("mixed", [False, True], ids=["rf-only", "mixed"])
 @pytest.mark.parametrize("include_priors", [False, True], ids=["likelihood-only", "explicit-rf-priors"])
 def test_reach_frequency_models_match_direct_density_and_all_unconstrained_gradients(
@@ -625,6 +628,7 @@ def test_reach_frequency_models_match_direct_density_and_all_unconstrained_gradi
         np.testing.assert_allclose(gradient[name], expected_gradient, rtol=5e-5, atol=8e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("mixed", [False, True], ids=["rf-only", "mixed"])
 def test_grouped_reach_frequency_predictions_reuse_scaling_and_align_shorter_reordered_history(
     mixed, media_values, reach_values, frequency_values
@@ -681,6 +685,7 @@ def test_grouped_reach_frequency_predictions_reuse_scaling_and_align_shorter_reo
         np.testing.assert_allclose(generated["predictive"]["prediction"][draw], expected["mean"], rtol=5e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("mixed", [False, True], ids=["rf-only", "mixed"])
 def test_reach_frequency_prior_and_posterior_replay_retain_saved_totals_and_distinct_channel_labels(
     mixed, media_values, reach_values, frequency_values

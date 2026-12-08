@@ -10,6 +10,7 @@ from scipy import integrate, special, stats
 from mmmjax.distributions._beta_cdf import _betainc, _log_betainc
 
 
+@pytest.mark.slow
 def test_log_betainc_log_argument_derivative_avoids_reciprocal_overflow() -> None:
     # I_x(a, 1) = x**a gives an exact oracle even when a/x exceeds the float32 range
     parameters = jnp.array([100.0, -85.0], dtype=jnp.float32)
@@ -27,6 +28,7 @@ def test_log_betainc_log_argument_derivative_avoids_reciprocal_overflow() -> Non
     np.testing.assert_allclose(hessian, [[0.0, 1.0], [1.0, 0.0]], rtol=2e-6, atol=2e-7)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dtype", [jnp.float32, jnp.float64])
 @pytest.mark.parametrize("log_value", [False, True])
 def test_log_betainc_values_match_scipy_with_and_without_differentiation(dtype, log_value) -> None:
@@ -71,6 +73,7 @@ def test_betainc_preserves_jax_values_and_matches_scipy(dtype) -> None:
     np.testing.assert_allclose(result, expected, rtol=tolerance, atol=0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("log_value", [False, True])
 def test_log_betainc_large_shape_values_and_gradients_match_scipy(log_value) -> None:
     # Near-one arguments expose cancellation in the fraction even after it has converged
@@ -112,6 +115,7 @@ def test_log_betainc_large_shape_values_and_gradients_match_scipy(log_value) -> 
     np.testing.assert_allclose(gradients, expected_gradients, rtol=2e-4, atol=0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dtype", [jnp.float32, jnp.float64])
 def test_betainc_gradients_match_independent_integrals(dtype) -> None:
     if dtype == jnp.float64 and not jax.enable_x64.value:
@@ -140,6 +144,7 @@ def test_betainc_gradients_match_independent_integrals(dtype) -> None:
     np.testing.assert_allclose(np.stack(result, axis=-1), expected, rtol=tolerance, atol=0)
 
 
+@pytest.mark.slow
 def test_betainc_broadcast_jvp_and_reverse_mode_match_integrals() -> None:
     alpha = jnp.array([0.5, 2.0, 4.0], dtype=jnp.float32)
     beta = jnp.asarray(1.0, dtype=jnp.float32)
@@ -166,6 +171,7 @@ def test_betainc_broadcast_jvp_and_reverse_mode_match_integrals() -> None:
     np.testing.assert_allclose(gradient[2], derivatives[..., 2].sum(axis=1, keepdims=True), rtol=3e-5, atol=1e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dtype", [jnp.float32, jnp.float64])
 @pytest.mark.parametrize("point", [(1.0, 1.0, 0.4), (2.0, 3.0, 0.4), (0.2, 0.3, 0.9)])
 def test_betainc_second_derivatives_match_independent_gradient_differences(point, dtype) -> None:

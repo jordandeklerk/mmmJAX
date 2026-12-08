@@ -23,6 +23,7 @@ from mmmjax import (
 )
 
 
+@pytest.mark.slow
 def test_negative_binomial_logpmf_matches_scipy_across_support_and_broadcasting() -> None:
     values = np.array([[-1.0], [0.0], [1.0], [5.0], [20.0], [0.5], [np.nan]], dtype=np.float32)
     means = np.array([0.2, 3.0, 20.0], dtype=np.float32)
@@ -36,6 +37,7 @@ def test_negative_binomial_logpmf_matches_scipy_across_support_and_broadcasting(
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=3e-6, equal_nan=True)
 
 
+@pytest.mark.slow
 def test_negative_binomial_logpmf_matches_jax_on_ordinary_inputs() -> None:
     values = jnp.array([[0], [1], [4], [20]])
     means = jnp.array([0.2, 1.5, 5.0])
@@ -59,6 +61,7 @@ def test_negative_binomial_logpmf_matches_geometric_special_case(value: int) -> 
     assert jnp.allclose(result, expected, rtol=2e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("mean", "concentration", "maximum_count"),
     [(0.2, 0.5, 100), (3.0, 2.0, 200), (20.0, 5.0, 500)],
@@ -93,6 +96,7 @@ def test_negative_binomial_probability_mass_has_expected_moments(
     assert jnp.allclose(calculated_variance, expected_variance, rtol=3e-5, atol=3e-5)
 
 
+@pytest.mark.slow
 def test_negative_binomial_logpmf_requires_exact_nonnegative_integer_values() -> None:
     values = jnp.array(
         [
@@ -126,6 +130,7 @@ def test_negative_binomial_logpmf_rejects_invalid_parameters_before_support() ->
     assert jnp.all(jnp.isnan(concentration_results))
 
 
+@pytest.mark.slow
 def test_negative_binomial_sums_broadcast_log_masses() -> None:
     values = jnp.array([[0], [1], [4]])
     means = jnp.array([0.5, 2.0])
@@ -224,6 +229,7 @@ def test_negative_binomial_parameter_derivatives_match_closed_form() -> None:
     assert jnp.allclose(reverse[1], expected_concentration_jacobian, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_negative_binomial_parameter_hessian_matches_closed_form() -> None:
     value = jnp.asarray(4.0)
     mean = jnp.asarray(5.0)
@@ -255,6 +261,7 @@ def test_negative_binomial_parameter_hessian_matches_closed_form() -> None:
     assert jnp.allclose(result, expected, rtol=5e-6, atol=5e-6)
 
 
+@pytest.mark.slow
 def test_negative_binomial_large_concentration_gradients_preserve_poisson_limit() -> None:
     value = jnp.float32(10)
     mean = jnp.float32(10)
@@ -272,6 +279,7 @@ def test_negative_binomial_large_concentration_gradients_preserve_poisson_limit(
     assert jnp.abs(forward[1]) < 1e-20
 
 
+@pytest.mark.slow
 def test_negative_binomial_unsupported_values_have_zero_parameter_derivatives() -> None:
     def evaluate(current_mean, current_concentration):
         return negative_binomial_logpmf(-1, current_mean, current_concentration)
@@ -296,6 +304,7 @@ def test_negative_binomial_counts_do_not_control_parameter_dtype() -> None:
     assert result.dtype == jnp.dtype(jnp.float64)
 
 
+@pytest.mark.slow
 def test_negative_binomial_log_parameterization_matches_mean_parameterization() -> None:
     values = jnp.array([[0], [1], [4], [20]])
     means = jnp.array([0.2, 1.5, 5.0, 20.0])
@@ -309,6 +318,7 @@ def test_negative_binomial_log_parameterization_matches_mean_parameterization() 
     assert jnp.allclose(compiled, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_negative_binomial_log_parameterization_matches_scipy_and_jax() -> None:
     values = np.array([[0], [1], [4], [12]], dtype=np.float32)
     log_means = np.array([-3.0, -0.5, 1.0, 3.0], dtype=np.float32)
@@ -407,6 +417,7 @@ def test_negative_binomial_log_parameterization_checks_count_support_before_conv
     assert jnp.isnan(result[8])
 
 
+@pytest.mark.slow
 def test_negative_binomial_log_parameter_derivatives_match_closed_form() -> None:
     values = jnp.array([0.0, 1.0, 4.0])
     log_means = jnp.log(jnp.array([0.2, 1.5, 5.0]))
@@ -433,6 +444,7 @@ def test_negative_binomial_log_parameter_derivatives_match_closed_form() -> None
     assert jnp.allclose(reverse[1], expected_concentration_jacobian, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("log_mean", [-100.0, 100.0])
 def test_negative_binomial_log_parameter_derivatives_remain_finite_at_extreme_means(log_mean: float) -> None:
     values = np.array([0.0, 1.0, 4.0], dtype=np.float64)
@@ -497,6 +509,7 @@ def test_negative_binomial_log_parameter_hessian_matches_closed_form() -> None:
     assert jnp.allclose(result, result.T, rtol=0, atol=1e-7)
 
 
+@pytest.mark.slow
 def test_negative_binomial_small_concentration_derivatives_preserve_finite_terms() -> None:
     concentration = jnp.float32(1e-10)
     expected = np.log(1e-10 / (1 + 1e-10)) + 1 / (1 + 1e-10)
@@ -518,6 +531,7 @@ def test_negative_binomial_small_concentration_derivatives_preserve_finite_terms
     np.testing.assert_allclose(log_mean_reverse, expected, rtol=2e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 def test_negative_binomial_tail_concentration_derivatives_retain_log_probability() -> None:
     log_mean = jnp.float32(10)
     mean = jnp.exp(log_mean)
@@ -589,6 +603,7 @@ def test_negative_binomial_mean_small_shape_derivative_avoids_pole_cancellation(
     np.testing.assert_allclose(reverse, expected, rtol=2e-5, atol=2e-6)
 
 
+@pytest.mark.slow
 def test_negative_binomial_zero_count_preserves_mass_at_maximum_concentration() -> None:
     concentration = jnp.finfo(jnp.float32).max
 
@@ -619,6 +634,7 @@ def test_negative_binomial_log_parameterization_preserves_poisson_limit() -> Non
     assert jnp.allclose(result, expected, rtol=3e-6, atol=5e-6)
 
 
+@pytest.mark.slow
 def test_negative_binomial_log_sums_log_masses_and_handles_empty_batches() -> None:
     values = jnp.array([[0], [1], [4]])
     log_means = jnp.array([-1.0, 0.5])
@@ -634,6 +650,7 @@ def test_negative_binomial_log_sums_log_masses_and_handles_empty_batches() -> No
     assert empty == 0
 
 
+@pytest.mark.slow
 def test_negative_binomial_log_unsupported_values_have_zero_parameter_derivatives() -> None:
     def evaluate(current_log_mean, current_concentration):
         return negative_binomial_log_logpmf(-1, current_log_mean, current_concentration)
@@ -671,6 +688,7 @@ def test_negative_binomial_log_functions_reject_complex_arguments(arguments, nam
         negative_binomial_log_logpmf(*arguments)
 
 
+@pytest.mark.slow
 @pytest.mark.filterwarnings("error:Explicitly requested dtype:UserWarning")
 def test_negative_binomial_rng_matches_log_gamma_poisson_mixture() -> None:
     key = jax.random.key(42)
@@ -691,6 +709,7 @@ def test_negative_binomial_rng_matches_log_gamma_poisson_mixture() -> None:
     assert jnp.all(result >= 0)
 
 
+@pytest.mark.slow
 def test_negative_binomial_log_rng_matches_mean_rng() -> None:
     key = jax.random.key(7)
     means = jnp.array([0.2, 2.0, 10.0])
@@ -712,6 +731,7 @@ def test_negative_binomial_log_rng_matches_mean_rng() -> None:
     assert jnp.array_equal(result, expected)
 
 
+@pytest.mark.slow
 def test_negative_binomial_rng_uses_broadcast_parameter_shape() -> None:
     means = jnp.ones((2, 1))
     concentrations = jnp.ones(3)
@@ -726,6 +746,7 @@ def test_negative_binomial_rng_uses_broadcast_parameter_shape() -> None:
     assert result.shape == (4, 5, 2, 3)
 
 
+@pytest.mark.slow
 def test_negative_binomial_rng_matches_distribution_moments() -> None:
     means = jnp.array([0.5, 4.0, 20.0])
     concentrations = jnp.array([0.25, 3.0, 1_000_000.0])
@@ -742,6 +763,7 @@ def test_negative_binomial_rng_matches_distribution_moments() -> None:
     assert jnp.allclose(jnp.var(samples, axis=0), expected_variances, rtol=0.03, atol=0.03)
 
 
+@pytest.mark.slow
 def test_negative_binomial_rng_avoids_underflowing_gamma_scale() -> None:
     concentration = jnp.asarray(jnp.finfo(jnp.float32).max)
 
@@ -756,6 +778,7 @@ def test_negative_binomial_rng_avoids_underflowing_gamma_scale() -> None:
     assert jnp.any(samples > 0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "parameter"),
     [
@@ -809,6 +832,7 @@ def test_negative_binomial_rngs_reject_complex_arguments(function, arguments, na
         function(jax.random.key(0), *arguments)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "function, reference",
     [(negative_binomial_logcdf, stats.nbinom.logcdf), (negative_binomial_logsf, stats.nbinom.logsf)],
@@ -838,6 +862,7 @@ def test_negative_binomial_tails_match_scipy(function, reference, dtype) -> None
     np.testing.assert_allclose(compiled, expected, rtol=tolerance, atol=0, equal_nan=True)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [negative_binomial_logcdf, negative_binomial_logsf])
 def test_negative_binomial_tails_validate_parameters_before_support(function) -> None:
     invalid = jnp.array([-jnp.inf, -1.0, 0.0, jnp.inf, jnp.nan])
@@ -857,6 +882,7 @@ def test_negative_binomial_tails_reject_complex_arguments(function, index, name)
         function(*arguments)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [negative_binomial_logcdf, negative_binomial_logsf])
 def test_negative_binomial_tail_boundary_parameter_gradients_are_zero(function) -> None:
     thresholds = jnp.array([-jnp.inf, -1.0, jnp.inf])
@@ -865,6 +891,7 @@ def test_negative_binomial_tail_boundary_parameter_gradients_are_zero(function) 
     np.testing.assert_array_equal(gradients, np.zeros((2, 3)))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("upper_tail", [False, True])
 @pytest.mark.parametrize(
     "threshold, mean, concentration", [(0, 2.0, 1.0), (1, 4.0, 0.5), (8, 2.0, 2.0), (8, 6.0, 2.0), (30, 25.0, 20.0)]
@@ -881,6 +908,7 @@ def test_negative_binomial_tail_gradients_match_mass_sums(upper_tail, threshold,
     np.testing.assert_allclose(gradients, expected_gradient, rtol=2e-4, atol=2e-7)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("upper_tail", [False, True])
 def test_negative_binomial_tails_support_broadcast_jvp_and_vmap(upper_tail) -> None:
     function = negative_binomial_logsf if upper_tail else negative_binomial_logcdf
@@ -915,6 +943,7 @@ def test_negative_binomial_tails_support_broadcast_jvp_and_vmap(upper_tail) -> N
     np.testing.assert_allclose(np.stack(gradient, axis=-1), expected_gradients.sum(axis=0), rtol=2e-4, atol=1e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("upper_tail, threshold, mean, concentration", [(False, 3, 1e6, 20.0), (True, 200, 0.5, 3.0)])
 def test_negative_binomial_tails_remain_finite_after_probability_underflow(
     upper_tail, threshold, mean, concentration
@@ -937,6 +966,7 @@ def test_negative_binomial_tails_remain_finite_after_probability_underflow(
     np.testing.assert_allclose(hessian, expected_hessian, rtol=3e-4, atol=1e-10)
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not jax.enable_x64.value, reason="JAX 64-bit mode is disabled")
 @pytest.mark.parametrize("upper_tail", [False, True])
 @pytest.mark.parametrize("threshold", [0, 8])
@@ -956,6 +986,7 @@ def test_negative_binomial_tail_hessians_match_mass_sums(upper_tail, threshold) 
     np.testing.assert_allclose(hessian, expected_hessian, rtol=2e-9, atol=1e-12)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "function, reference, log_mean",
     [
@@ -1007,6 +1038,7 @@ def test_negative_binomial_tails_handle_large_counts(function, reference, log_me
     np.testing.assert_allclose(gradients, expected_gradients, rtol=tolerance, atol=gradient_atol)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("upper_tail", [False, True])
 @pytest.mark.parametrize("dtype", [jnp.float32, jnp.float64])
 def test_negative_binomial_log_tails_match_scipy(upper_tail, dtype) -> None:
@@ -1032,6 +1064,7 @@ def test_negative_binomial_log_tails_match_scipy(upper_tail, dtype) -> None:
     np.testing.assert_allclose(compiled, expected, rtol=tolerance, atol=0, equal_nan=True)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [negative_binomial_log_logcdf, negative_binomial_log_logsf])
 def test_negative_binomial_log_tails_validate_inputs_and_support(function) -> None:
     thresholds = jnp.array([[-jnp.inf], [-1.0], [0.0], [2.0], [jnp.inf]])
@@ -1050,6 +1083,7 @@ def test_negative_binomial_log_tails_validate_inputs_and_support(function) -> No
             function(*arguments)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("upper_tail", [False, True])
 @pytest.mark.parametrize("dtype", [jnp.float32, jnp.float64])
 def test_negative_binomial_log_tail_derivatives_match_mass_sums(upper_tail, dtype) -> None:
@@ -1094,6 +1128,7 @@ def test_negative_binomial_log_tail_derivatives_match_mass_sums(upper_tail, dtyp
     np.testing.assert_allclose(tangent, expected_gradients @ np.array([0.3, -0.2]), rtol=tolerance, atol=absolute)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dtype", [jnp.float32, jnp.float64])
 @pytest.mark.parametrize("upper_tail, log_mean", [(False, 80.0), (False, 1000.0), (True, -80.0), (True, -1000.0)])
 def test_negative_binomial_log_tails_preserve_extreme_log_means(upper_tail, log_mean, dtype) -> None:
