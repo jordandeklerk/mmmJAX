@@ -739,6 +739,60 @@ def test_integer_period_scenarios_stay_free_of_calendar_checks():
     np.testing.assert_array_equal(model.prepare_data(prepared).values["outcome"], [40.0, 50.0])
 
 
+def _weekly_effect_model(declaration, **options):
+    frame = pl.DataFrame({"week": [0, 1, 2, 3], "sales": [10.0, 20.0, 30.0, 40.0]})
+    training = prepare_data(frame, time="week", outcome="sales")
+    return Model(
+        parameters={"weekly_effect": declaration},
+        log_density=lambda outcome, weekly_effect: normal(outcome, weekly_effect, 1.0),
+        data=training,
+        **options,
+    )
+
+
+@pytest.mark.parametrize("weeks", [[10, 11, 12, 13], [0, 1, 2, 3, 4], [2, 3]], ids=["shifted", "longer", "subset"])
+@pytest.mark.parametrize("labeled", ["declaration", "model"])
+def test_scenarios_must_keep_the_training_periods_of_parameters_declared_over_time(labeled, weeks):
+    if labeled == "declaration":
+        model = _weekly_effect_model(Real(dims="time"))
+    else:
+        model = _weekly_effect_model(Real((4,)), dims={"weekly_effect": "time"})
+    scenario = pl.DataFrame({"week": weeks, "sales": [50.0] * len(weeks)})
+
+    for supplied in (scenario, prepare_data(scenario, time="week", outcome="sales")):
+        with pytest.raises(ValueError, match=r"\['weekly_effect'\] are declared over 'time'.*training periods"):
+            model.prepare_data(supplied)
+
+
+def test_scenarios_on_the_training_periods_keep_parameters_declared_over_time():
+    model = _weekly_effect_model(Real(dims="time"))
+    scenario = pl.DataFrame({"week": [3, 2, 1, 0], "sales": [80.0, 70.0, 60.0, 50.0]})
+
+    prepared = model.prepare_data(scenario)
+
+    np.testing.assert_array_equal(prepared.values["outcome"], [50.0, 60.0, 70.0, 80.0])
+
+
+def test_scenarios_must_keep_the_training_history_of_parameters_declared_over_media_time():
+    frame = pl.DataFrame({"week": [1, 2, 3], "video": [2.0, 3.0, 4.0], "sales": [20.0, 30.0, 40.0]})
+    history = pl.DataFrame({"week": [0], "video": [1.0]})
+    selection = {"time": "week", "outcome": "sales", "media": ["video"]}
+    training = prepare_data(frame, media_history=history, **selection)
+    model = Model(
+        parameters={"exposure_effect": Real(dims="media_time")},
+        log_density=lambda outcome, media, exposure_effect: normal(
+            outcome, jnp.sum(media[:, 0] * exposure_effect), 1.0
+        ),
+        data=training,
+    )
+
+    with pytest.raises(ValueError, match=r"\['exposure_effect'\] are declared over 'media_time'"):
+        model.prepare_data(prepare_data(frame, **selection))
+
+    same_periods = model.prepare_data(prepare_data(frame, media_history=history, **selection))
+    np.testing.assert_array_equal(same_periods.values["media"][:, 0], [1.0, 2.0, 3.0, 4.0])
+
+
 @pytest.mark.parametrize("kind", ["lazy", "series", "mapping"])
 def test_model_dataframe_preparation_rejects_non_eager_tables(kind):
     model, _, _ = _national_model()
