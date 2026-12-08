@@ -424,6 +424,7 @@ def test_delayed_adstock_vectorizes_over_parameter_draws() -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("normalize", [False, True])
 def test_delayed_adstock_composes_with_batched_model_parameters(normalize) -> None:
     data = {

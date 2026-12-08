@@ -52,6 +52,7 @@ def _normal_prior(key):
     return {"location": jax.random.normal(key)}
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("batch_size", [1, 4, 64])
 def test_prior_mappings_draw_declared_shapes_with_independent_keys(batch_size):
     def forbidden_density(data, first, second, scale, weights, joint, factor):
@@ -126,6 +127,7 @@ def test_prior_only_draws_skip_transforms_when_nothing_is_generated():
     assert result["prior"]["location"].shape == (1, 3)
 
 
+@pytest.mark.slow
 def test_correlated_joint_prior_draws_keep_parameter_and_predictive_axes():
     def density(data, factor, coefficients):
         return lkj_cholesky(factor, 2.0) + multivariate_normal(coefficients, jnp.zeros(2), factor)
@@ -215,6 +217,7 @@ def test_public_default_draws_do_not_use_density_nuts_or_initialization(scalar_m
     assert np.isfinite(result["prior"]["location"]).all()
 
 
+@pytest.mark.slow
 def test_seeded_draws_and_generation_are_reproducible_and_independent():
     model = Model(
         parameters={"location": Real()},
@@ -238,6 +241,7 @@ def test_seeded_draws_and_generation_are_reproducible_and_independent():
     assert not np.array_equal(first["prior_predictive"]["prediction"], changed["prior_predictive"]["prediction"])
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("batch_size", [1, 4, 64])
 def test_prior_batches_preserve_seeded_draws_generated_groups_and_labels(batch_size):
     model, _ = _prepared_model()
@@ -324,6 +328,7 @@ def test_prior_draw_shapes_are_validated_even_when_generation_is_disabled():
         sample_prior(model, lambda key: {"location": jnp.ones(2)}, draws=2, generate=False)
 
 
+@pytest.mark.slow
 def test_constrained_draws_preserve_full_parameter_shapes_and_labels():
     model = Model(
         parameters={"scale": Positive(), "fraction": Interval(0.0, 1.0), "weights": Simplex((3,))},
@@ -653,6 +658,7 @@ def test_prior_generation_toggle_skips_transforms_entirely(batch_size):
     assert "prior_predictive" not in result
 
 
+@pytest.mark.slow
 def test_prior_returns_explicit_media_and_seasonal_outputs_with_named_axes():
     data = prepare_data(
         pd.DataFrame({"week": [0, 1, 2], "sales": [1.0, 2.0, 3.0], "video": [1.0, 3.0, 2.0]}),
@@ -994,6 +1000,7 @@ def _ordered_declaration(size):
     return _CustomDeclaration(constrain, unconstrain, shape=(size,), position_shape=(size,))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "parameter, prior",
     [

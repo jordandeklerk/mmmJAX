@@ -36,6 +36,7 @@ def test_scrolling_plots_shrink_to_a_readable_width_before_they_scroll():
     assert metadata == {}
 
 
+@pytest.mark.slow
 def test_scrolling_plots_save_past_the_plotnine_size_guard():
     plot = plot_media_metrics(_returns(60))
     buffer = BytesIO()

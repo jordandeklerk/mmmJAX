@@ -171,6 +171,7 @@ def test_cauchy_sums_broadcast_log_densities() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference"),
     [
@@ -401,6 +402,7 @@ def test_cauchy_logpdf_derivatives_remain_finite_across_float32_scales(arguments
     assert jnp.allclose(reverse_gradient, expected, rtol=3e-6, atol=0)
 
 
+@pytest.mark.slow
 def test_cauchy_logpdf_hessian_ignores_inactive_tail_work() -> None:
     arguments = jnp.array([1e-19, 0.0, 1e-16], dtype=jnp.float32)
     value, location, scale = arguments
@@ -433,6 +435,7 @@ def test_cauchy_logpdf_hessian_ignores_inactive_tail_work() -> None:
     assert jnp.allclose(reverse_reverse, expected, rtol=3e-6, atol=0)
 
 
+@pytest.mark.slow
 def test_cauchy_can_be_vectorized_over_datasets() -> None:
     values = jnp.array([[-2.0, 0.0], [1.0, 4.0]])
     locations = jnp.array([-0.5, 2.0])

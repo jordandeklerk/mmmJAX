@@ -33,6 +33,7 @@ from mmmjax import (
 )
 
 
+@pytest.mark.slow
 def test_explicit_noncentered_correlated_hierarchy_evaluates_and_differentiates(auxiliary_data):
     def quantities(location, scales, factor, offsets, media):
         scale_tril = scales[:, None] * factor
@@ -567,6 +568,7 @@ def test_model_copies_and_canonicalizes_parameters() -> None:
     assert list(specification.parameters) == ["a", "s"]
 
 
+@pytest.mark.slow
 def test_model_density_and_gradient_do_not_retain_tracers():
     def density(data, scale):
         return lognormal(scale, 0.0, 1.0) + normal(data, 0.0, scale)
@@ -925,6 +927,7 @@ def test_log_density_constrains_parameters_and_adds_adjustments_once() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("enable_x64", [False, True])
 @pytest.mark.parametrize(
     "declaration, arguments, density, position",
@@ -1160,6 +1163,7 @@ def test_log_density_can_be_vectorized_over_positions() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 def test_tensor_parameter_blocks_support_noncentered_geo_hierarchies() -> None:
     n_geos = 8
     n_channels = 465

@@ -77,6 +77,7 @@ def test_inverse_gamma_returns_scalar_sum() -> None:
     assert jnp.allclose(result, -4.9341161415379124)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference"),
     [
@@ -99,6 +100,7 @@ def test_inverse_gamma_log_probabilities_match_scipy(function, reference) -> Non
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_log_probabilities_are_complements() -> None:
     values = jnp.geomspace(1e-4, 1e4, 21)
 
@@ -108,6 +110,7 @@ def test_inverse_gamma_log_probabilities_are_complements() -> None:
     assert jnp.allclose(jnp.logaddexp(log_cdf, log_survival), 0, atol=1e-6)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_log_probabilities_broadcast_arguments() -> None:
     values = jnp.array([[0.25], [2.0]])
     shapes = jnp.array([0.5, 1.0, 3.0])
@@ -117,6 +120,7 @@ def test_inverse_gamma_log_probabilities_broadcast_arguments() -> None:
     assert inverse_gamma_logsf(values, shapes, scales).shape == (2, 3)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_log_probabilities_handle_support_boundaries_and_nan() -> None:
     values = jnp.array([-jnp.inf, -1.0, -0.0, 0.0, jnp.inf, jnp.nan])
 
@@ -142,6 +146,7 @@ def test_inverse_gamma_log_probabilities_reject_invalid_parameters(function) -> 
     assert jnp.all(jnp.isnan(invalid_scales))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "direction"),
     [(inverse_gamma_logcdf, 1), (inverse_gamma_logsf, -1)],
@@ -159,6 +164,7 @@ def test_inverse_gamma_log_probability_value_gradients_match_density_ratio(funct
     assert jnp.allclose(compiled_result, expected, rtol=2e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference"),
     [
@@ -185,6 +191,7 @@ def test_inverse_gamma_log_probability_parameter_gradients_match_scipy(function,
     assert jnp.allclose(jnp.asarray(compiled_result), jnp.asarray(result), rtol=2e-6)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_logsf_deep_tail_gradients_match_scipy() -> None:
     value = np.float32(1e5)
     shape = np.float32(20.0)
@@ -219,6 +226,7 @@ def test_inverse_gamma_logsf_deep_tail_gradients_match_scipy() -> None:
         assert jnp.allclose(gradients[2], expected_scale, rtol=1e-5, atol=0)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_logcdf_deep_tail_gradients_match_scipy() -> None:
     value = np.float32(1 / 256)
     shape = np.float32(32.0)
@@ -382,6 +390,7 @@ def test_inverse_gamma_logpdf_preserves_large_shape_off_mode_terms_and_gradients
     assert jnp.allclose(gradients[2], -0.00010000157434316688, rtol=2e-6)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_logpdf_is_continuous_across_previous_series_cutoff() -> None:
     value = jnp.float32(1.0)
     shape = jnp.float32(1e8)
@@ -489,6 +498,7 @@ def test_inverse_gamma_logpdf_supports_forward_mode_differentiation() -> None:
     assert jnp.allclose(result, -0.12000614178)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_logpdf_supports_higher_order_differentiation() -> None:
     parameters = jnp.array([1.0, 2.5, 1.7], dtype=jnp.float32)
     expected = jnp.array(
@@ -518,6 +528,7 @@ def test_inverse_gamma_logpdf_gradients_propagate_invalid_inputs(arguments) -> N
     assert jnp.all(jnp.isnan(jnp.asarray(gradients)))
 
 
+@pytest.mark.slow
 def test_inverse_gamma_can_be_vectorized_over_datasets() -> None:
     values = jnp.array([[0.25, 1.0], [0.5, 2.0]])
     shapes = jnp.array([1.5, 3.0])
@@ -531,6 +542,7 @@ def test_inverse_gamma_can_be_vectorized_over_datasets() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_rng_uses_distribution_sampler() -> None:
     key = jax.random.key(42)
     shapes = jnp.array([0.5, 2.5], dtype=jnp.float32)
@@ -553,6 +565,7 @@ def test_inverse_gamma_rng_uses_broadcast_parameter_shape() -> None:
     assert result.shape == (4, 2, 3)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_rng_preserves_scaled_draw_for_tiny_shape() -> None:
     key = jax.random.key(14)
     shape = jnp.float32(0.03)
@@ -564,6 +577,7 @@ def test_inverse_gamma_rng_preserves_scaled_draw_for_tiny_shape() -> None:
     assert jnp.isfinite(inverse_gamma_rng(key, shape, scale))
 
 
+@pytest.mark.slow
 def test_inverse_gamma_rng_can_be_jitted_with_dynamic_parameters() -> None:
     key = jax.random.key(3)
     shapes = jnp.array([2.0, 4.0])
@@ -577,6 +591,7 @@ def test_inverse_gamma_rng_can_be_jitted_with_dynamic_parameters() -> None:
     np.testing.assert_allclose(result, inverse_gamma_rng(key, shapes, scales, sample_shape=(3,)), rtol=3e-7)
 
 
+@pytest.mark.slow
 def test_inverse_gamma_rng_matches_distribution_moments() -> None:
     samples = inverse_gamma_rng(jax.random.key(7), 6.0, 5.0, sample_shape=(50_000,))
 

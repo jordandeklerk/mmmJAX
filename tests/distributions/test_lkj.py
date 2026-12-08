@@ -30,6 +30,7 @@ def test_lkj_density_is_in_factor_space_not_correlation_matrix_space():
     np.testing.assert_allclose(difference, np.log(0.8), atol=2e-6)
 
 
+@pytest.mark.slow
 def test_lkj_broadcasts_concentrations_and_factors():
     factors = lkj_cholesky_rng(jax.random.key(5), 3, 2.0, sample_shape=(4, 1))
     concentration = jnp.array([0.5, 1.0, 3.0])
@@ -39,6 +40,7 @@ def test_lkj_broadcasts_concentrations_and_factors():
     np.testing.assert_allclose(result, expected, atol=2e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not jax.enable_x64.value, reason="JAX 64-bit mode is disabled")
 @pytest.mark.parametrize("source", ["transformed", "sampled"])
 def test_lkj_preserves_factor_support_when_concentration_has_higher_precision(source):
@@ -69,6 +71,7 @@ def test_lkj_row_tolerance_still_rejects_invalid_factors_at_their_input_precisio
     assert jnp.isneginf(lkj_cholesky_logpdf(factors64, jnp.float64(2.0)))
 
 
+@pytest.mark.slow
 def test_lkj_rng_axes_support_and_marginal_moments():
     concentration = jnp.array([1.0, 4.0])
     factors = jax.jit(lambda key: lkj_cholesky_rng(key, 3, concentration, sample_shape=(12_000,)))(jax.random.key(8))
@@ -84,6 +87,7 @@ def test_lkj_rng_axes_support_and_marginal_moments():
     np.testing.assert_allclose(pair.var(axis=0), 1 / (2 * concentration + 2), atol=0.012)
 
 
+@pytest.mark.slow
 def test_lkj_rng_multiaxis_sample_shape_and_reproducibility():
     key = jax.random.key(4)
     first = lkj_cholesky_rng(key, 2, jnp.ones((2, 1)), sample_shape=(3, 4))
@@ -92,6 +96,7 @@ def test_lkj_rng_multiaxis_sample_shape_and_reproducibility():
     assert not jnp.array_equal(first, lkj_cholesky_rng(jax.random.key(5), 2, jnp.ones((2, 1)), sample_shape=(3, 4)))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dimension", [1, 2, 4])
 def test_lkj_position_and_concentration_gradients(dimension):
     declaration = CorrelationCholesky((dimension, dimension))
@@ -110,6 +115,7 @@ def test_lkj_position_and_concentration_gradients(dimension):
     np.testing.assert_allclose(gradients[1], expected, atol=3e-4, rtol=2e-3)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("concentration", [0.0, -1.0, np.inf, np.nan])
 def test_lkj_invalid_concentration_is_isolated_in_batches(concentration):
     parameters = jnp.array([2.0, concentration])

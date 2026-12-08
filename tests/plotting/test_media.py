@@ -361,6 +361,7 @@ def _many_returns(count, *, increments=True):
     return metrics
 
 
+@pytest.mark.slow
 def test_plot_media_metrics_shows_every_channel_and_widens_past_the_default_figure():
     wide = plot_media_metrics(_many_returns(30))
     narrow = plot_media_metrics(_metrics())

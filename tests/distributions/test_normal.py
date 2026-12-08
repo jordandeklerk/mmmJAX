@@ -77,6 +77,7 @@ def test_normal_logpdf_remains_finite_for_extreme_valid_scales() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dtype", [jnp.float32, jnp.float64])
 def test_normal_functions_handle_finite_standardization_overflow(dtype) -> None:
     if dtype == jnp.float64 and not jax.enable_x64.value:
@@ -108,6 +109,7 @@ def test_normal_functions_handle_finite_standardization_overflow(dtype) -> None:
         assert jnp.allclose(mapped_result, expected, rtol=2e-6, atol=0)
 
 
+@pytest.mark.slow
 def test_normal_functions_preserve_directional_derivatives_at_finite_limits() -> None:
     maximum = jnp.asarray(jnp.finfo(jnp.float32).max)
     value = jnp.asarray(0.75, dtype=jnp.float32) * maximum
@@ -306,6 +308,7 @@ def test_normal_log_probability_gradients_match_between_arrays_and_vmap(function
         assert jnp.allclose(jnp.diag(jacobian), gradients)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "values", "direction"),
     [

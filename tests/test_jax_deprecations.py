@@ -311,6 +311,7 @@ def test_prior_list_inputs_avoid_deprecated_jax_apis():
         np.testing.assert_allclose(result, expected, rtol=2e-6, atol=0)
 
 
+@pytest.mark.slow
 def test_model_workflow_avoids_deprecated_jax_apis():
     frame = pl.DataFrame(
         {

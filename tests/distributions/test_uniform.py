@@ -218,6 +218,7 @@ def test_uniform_log_probabilities_preserve_underflowing_probability_and_gradien
     assert jnp.allclose(gradient, expected_gradient, rtol=1e-6, atol=0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "expected_gradient", "expected_hessian"),
     [

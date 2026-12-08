@@ -32,6 +32,7 @@ def test_categorical_logpmf_matches_scipy_multinomial_reference() -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=0)
 
 
+@pytest.mark.slow
 def test_two_category_categorical_matches_bernoulli() -> None:
     values = jnp.array([0, 1])
     success_probabilities = jnp.array([0.1, 0.4, 0.8])
@@ -187,6 +188,7 @@ def test_categorical_gradient_accumulates_repeated_categories() -> None:
     np.testing.assert_allclose(gradient, expected, rtol=3e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "parameters"),
     [
@@ -396,6 +398,7 @@ def test_categorical_logit_masked_category_derivatives_match_limiting_values(log
     np.testing.assert_allclose(hessian, expected_hessian, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_categorical_logit_logpmf_isolates_invalid_events_in_a_batch() -> None:
     values = jnp.array([1, 2, 0, 0, 0])
     logits = jnp.array(
@@ -678,6 +681,7 @@ def test_categorical_rngs_request_high_precision_for_rare_categories(function, p
     assert modes == ["high"]
 
 
+@pytest.mark.slow
 def test_categorical_rngs_prepend_sample_axes_and_drop_the_event_axis() -> None:
     key = jax.random.key(3)
 
@@ -729,6 +733,7 @@ def test_categorical_rngs_match_expected_frequencies() -> None:
     np.testing.assert_allclose(logit_frequencies, probabilities, rtol=0, atol=0.01)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "parameters"),
     [

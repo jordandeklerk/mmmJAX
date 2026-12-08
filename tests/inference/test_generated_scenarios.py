@@ -211,6 +211,7 @@ def _prepare_frame(frame, **kwargs):
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("backend", ["pandas", "polars", "pyarrow"])
 def test_dataframe_scenario_matches_explicit_preparation_with_saved_selections(backend):
     training = _prepare_frame(_frame())
@@ -251,6 +252,7 @@ def test_dataframe_scenario_rejects_partially_missing_selected_roles(missing):
         generate_quantities(model, results, new_data=frame.drop(columns=missing))
 
 
+@pytest.mark.slow
 def test_dataframe_scenario_does_not_infer_exposure_from_spend():
     frame = _frame()
     training = _prepare_frame(frame)
@@ -283,6 +285,7 @@ def test_dataframe_scenario_does_not_infer_exposure_from_spend():
     )
 
 
+@pytest.mark.slow
 def test_dataframe_scenario_does_not_reuse_original_media_history():
     frame = _frame(5)
     observations = frame.iloc[4:].copy()
@@ -370,6 +373,7 @@ def test_dataframe_scenario_preserves_additional_data_roles_and_channel_labels()
     np.testing.assert_array_equal(actual["predictions_constant_data"]["organic_rf_channel"], ["Organic social"])
 
 
+@pytest.mark.slow
 def test_grouped_scenario_reuses_training_scaling_and_preserves_original_objects():
     training = _data(_media(5))
     model = _model(training)
@@ -457,6 +461,7 @@ def test_scenario_constant_data_reuses_declared_scalings_with_training_statistic
     np.testing.assert_array_equal(generated["generated_quantities"]["exposure"][0, 0], constant["media"])
 
 
+@pytest.mark.slow
 def test_explicit_scenario_history_changes_only_affected_periods_and_is_retained():
     training = _data(_media(5))
     model = _model(training)

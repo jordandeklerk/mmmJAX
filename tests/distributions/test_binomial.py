@@ -27,6 +27,7 @@ from mmmjax import (
 )
 
 
+@pytest.mark.slow
 def test_binomial_logpmf_matches_scipy_across_support_and_broadcasting() -> None:
     values = np.array([[-1.0], [0.0], [1.0], [2.0], [5.0], [0.5], [np.nan]], dtype=np.float32)
     trials = np.array([0.0, 1.0, 2.0, 5.0], dtype=np.float32)
@@ -43,6 +44,7 @@ def test_binomial_logpmf_matches_scipy_across_support_and_broadcasting() -> None
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=2e-6, equal_nan=True)
 
 
+@pytest.mark.slow
 def test_binomial_logpmf_matches_jax_on_valid_integer_support() -> None:
     values = jnp.array([[0], [1], [2]])
     trials = jnp.array([2, 3, 5])
@@ -107,6 +109,7 @@ def test_binomial_logpmf_is_symmetric_under_success_failure_exchange() -> None:
     assert jnp.allclose(result, reflected, rtol=3e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 def test_binomial_logpmf_requires_exact_integer_values() -> None:
     values = jnp.array([-jnp.inf, -1.0, -0.0, 0.5, 2.0, 2.5, 5.0, 6.0, jnp.inf, jnp.nan])
 
@@ -218,6 +221,7 @@ def test_binomial_logpmf_matches_small_count_identity_at_int32_limit(
     np.testing.assert_allclose(logit_result, expected_logit, rtol=1e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 def test_binomial_logpmf_is_stable_across_rare_side_switch() -> None:
     values = np.array([[4_999_999], [5_000_000], [5_000_001]], dtype=np.int32)
     trials = np.int32(10_000_000)
@@ -283,6 +287,7 @@ def test_binomial_logpmf_matches_scipy_for_large_central_count_in_float64() -> N
     np.testing.assert_allclose(result, expected, rtol=1e-9, atol=1e-9)
 
 
+@pytest.mark.slow
 def test_binomial_probability_derivatives_match_closed_form() -> None:
     values = jnp.array([0.0, 2.0, 5.0])
     trials = jnp.array([5.0, 5.0, 5.0])
@@ -315,6 +320,7 @@ def test_binomial_endpoint_gradients_do_not_use_impossible_log_branches() -> Non
     assert jnp.array_equal(jax.jit(jax.jacrev(evaluate))(probabilities), expected)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("values", "trials", "probability", "expected_gradient", "expected_second_derivative"),
     [
@@ -337,6 +343,7 @@ def test_binomial_shared_probability_endpoint_derivatives(
     assert jnp.allclose(jax.grad(jax.grad(evaluate))(probability), expected_second_derivative)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("probability", [0.0, 1.0])
 def test_binomial_unsupported_values_have_zero_probability_derivative(probability: float) -> None:
     def evaluate(current_probability):
@@ -347,6 +354,7 @@ def test_binomial_unsupported_values_have_zero_probability_derivative(probabilit
     assert jax.jacrev(evaluate)(probability) == 0
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference"),
     [(binomial_logcdf, stats.binom.logcdf), (binomial_logsf, stats.binom.logsf)],
@@ -374,6 +382,7 @@ def test_binomial_tails_reject_invalid_parameters_before_support(function, inval
     assert jnp.all(jnp.isnan(jax.jit(function)(values, 5, invalid)))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("trials", [0, 1, 7, 25])
 @pytest.mark.parametrize("probability", [0.01, 0.35, 0.9])
 def test_binomial_tails_match_independent_probability_sums(trials: int, probability: float) -> None:
@@ -392,6 +401,7 @@ def test_binomial_tails_match_independent_probability_sums(trials: int, probabil
     np.testing.assert_allclose(binomial_logsf(values, trials, probability), expected_sf, rtol=tolerance, atol=tolerance)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference", "sign"),
     [(binomial_logcdf, stats.binom.logcdf, -1), (binomial_logsf, stats.binom.logsf, 1)],
@@ -420,6 +430,7 @@ def test_binomial_tail_probability_derivatives_match_analytic_identities(functio
     np.testing.assert_allclose(curvature, expected_curvature, rtol=curvature_tolerance, atol=curvature_tolerance)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("counts", [[1, 3, 6], [0, 7], [0, 3, 7]], ids=["interior", "boundary", "mixed"])
 @pytest.mark.parametrize(
     ("function", "reference", "sign", "logit"),
@@ -467,6 +478,7 @@ def test_binomial_tail_batches_preserve_shared_parameter_derivatives(counts, fun
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "counts", "probability", "expected_gradient"),
     [
@@ -487,6 +499,7 @@ def test_binomial_finite_tail_endpoints_have_correct_probability_gradients(
     np.testing.assert_allclose(jax.jit(jax.jacrev(evaluate))(probability), expected_gradient, atol=1e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("probability", [0.0, 0.3, 1.0])
 @pytest.mark.parametrize("function", [binomial_logcdf, binomial_logsf])
 def test_binomial_tails_outside_support_have_zero_probability_gradients(function, probability) -> None:
@@ -498,6 +511,7 @@ def test_binomial_tails_outside_support_have_zero_probability_gradients(function
     assert jax.grad(lambda p: function(0, 0, p))(probability) == 0
 
 
+@pytest.mark.slow
 def test_binomial_tails_are_monotonic_and_complementary() -> None:
     values = jnp.arange(-1, 22)
     logcdf = binomial_logcdf(values, 20, 0.3)
@@ -537,6 +551,7 @@ def test_binomial_shape_one_tails_preserve_log_probabilities(function, reference
     np.testing.assert_allclose(result, expected, rtol=2e-6, atol=0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference", "count", "probability"),
     [(binomial_logcdf, stats.binom.logcdf, 10, 0.9), (binomial_logsf, stats.binom.logsf, 89, 0.1)],
@@ -561,6 +576,7 @@ def test_binomial_tails_recover_underflowed_beta_values_and_gradients(function, 
     np.testing.assert_allclose(curvature, expected_curvature, rtol=tolerance, atol=0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference", "probability"),
     [(binomial_logcdf, stats.binom.logcdf, 0.99), (binomial_logsf, stats.binom.logsf, 0.01)],
@@ -608,6 +624,7 @@ def test_binomial_tails_reject_nonreal_arguments(function, argument_index) -> No
         function(*arguments)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "reference"),
     [(binomial_logit_logcdf, stats.binom.logcdf), (binomial_logit_logsf, stats.binom.logsf)],
@@ -628,6 +645,7 @@ def test_binomial_logit_tails_match_scipy_across_support_and_broadcasting(functi
     np.testing.assert_allclose(compiled, expected, rtol=5e-6, atol=2e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [binomial_logit_logcdf, binomial_logit_logsf])
 def test_binomial_logit_tails_reject_invalid_parameters_before_support(function) -> None:
     values = jnp.array([-jnp.inf, -1, 0, 1, 10, jnp.inf])[:, None]
@@ -637,6 +655,7 @@ def test_binomial_logit_tails_reject_invalid_parameters_before_support(function)
     assert jnp.all(jnp.isnan(jax.jit(function)(values, 5, jnp.nan)))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [binomial_logit_logcdf, binomial_logit_logsf])
 def test_binomial_logit_tails_match_independent_log_mass_sums_and_derivatives(function) -> None:
     trials = 25
@@ -699,6 +718,7 @@ def test_binomial_logit_tails_preserve_near_certain_probabilities() -> None:
     np.testing.assert_allclose(logsf, expected, rtol=tolerance, atol=0)
 
 
+@pytest.mark.slow
 def test_binomial_logit_tails_are_monotonic_complementary_and_symmetric() -> None:
     values = jnp.arange(-1, 27)[:, None]
     logits = jnp.array([-1000.0, -25, -3, 0, 3, 25, 1000])
@@ -713,6 +733,7 @@ def test_binomial_logit_tails_are_monotonic_complementary_and_symmetric() -> Non
     np.testing.assert_allclose(logcdf, binomial_logit_logsf(24 - values, 25, -logits), rtol=tolerance, atol=0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [binomial_logit_logcdf, binomial_logit_logsf])
 def test_binomial_logit_tails_outside_support_have_zero_gradients(function) -> None:
     logits = jnp.array([-jnp.inf, -1000, 0, 1000, jnp.inf])
@@ -725,6 +746,7 @@ def test_binomial_logit_tails_outside_support_have_zero_gradients(function) -> N
     np.testing.assert_array_equal(jax.jit(jax.vmap(jax.grad(lambda eta: function(0, 0, eta))))(logits), 0)
 
 
+@pytest.mark.slow
 def test_binomial_logit_logpmf_matches_scipy() -> None:
     values = np.array([[0], [1], [3], [5]], dtype=np.int32)
     trials = np.array([1, 3, 5], dtype=np.int32)
@@ -750,6 +772,7 @@ def test_binomial_logit_logpmf_handles_support_and_infinite_limits() -> None:
     assert jnp.isneginf(result[5])
 
 
+@pytest.mark.slow
 def test_binomial_logit_logpmf_matches_scipy_log_expit_in_finite_tails() -> None:
     values = np.array([[0], [2], [5]], dtype=np.float64)
     trials = 5.0
@@ -777,6 +800,7 @@ def test_binomial_logit_logpmf_rejects_invalid_parameters() -> None:
     assert jnp.isnan(invalid_logits)
 
 
+@pytest.mark.slow
 def test_binomial_logit_derivatives_match_closed_form() -> None:
     values = jnp.array([0.0, 2.0, 5.0])
     trials = jnp.array([5.0, 5.0, 5.0])
@@ -797,6 +821,7 @@ def test_binomial_logit_derivatives_match_closed_form() -> None:
     assert jnp.allclose(hessian, expected_hessian)
 
 
+@pytest.mark.slow
 def test_binomial_logit_tail_gradients_match_limiting_values() -> None:
     values = jnp.array([0.0, 5.0, 0.0, 5.0])
     logits = jnp.array([-jnp.inf, -jnp.inf, jnp.inf, jnp.inf])
@@ -844,6 +869,7 @@ def test_binomial_functions_reject_complex_arguments(function, arguments, argume
         function(*arguments)
 
 
+@pytest.mark.slow
 def test_binomial_rng_matches_backend_and_uses_integer_output() -> None:
     key = jax.random.key(42)
     trials = jnp.array([3, 8])
@@ -861,6 +887,7 @@ def test_binomial_rng_matches_backend_and_uses_integer_output() -> None:
     assert jnp.array_equal(result, expected)
 
 
+@pytest.mark.slow
 def test_binomial_rng_handles_deterministic_parameters() -> None:
     trials = jnp.array([0, 5, 5])
     probabilities = jnp.array([0.7, 0.0, 1.0])
@@ -872,6 +899,7 @@ def test_binomial_rng_handles_deterministic_parameters() -> None:
     assert jnp.all(result[:, 2] == 5)
 
 
+@pytest.mark.slow
 def test_binomial_rng_preserves_the_largest_exact_float32_trial_count() -> None:
     trials = 16_777_216
 
@@ -882,6 +910,7 @@ def test_binomial_rng_preserves_the_largest_exact_float32_trial_count() -> None:
     assert logit_result == trials
 
 
+@pytest.mark.slow
 def test_binomial_rng_matches_expected_moments() -> None:
     trials = jnp.array([5.0, 20.0])
     probabilities = jnp.array([0.2, 0.7])
@@ -892,6 +921,7 @@ def test_binomial_rng_matches_expected_moments() -> None:
     assert jnp.allclose(jnp.var(samples, axis=0), trials * probabilities * (1 - probabilities), rtol=0.03, atol=0.03)
 
 
+@pytest.mark.slow
 def test_binomial_logit_rng_uses_stable_rare_event_probabilities() -> None:
     key = jax.random.key(5)
     trials = jnp.array([20.0, 20.0, 20.0])
@@ -905,6 +935,7 @@ def test_binomial_logit_rng_uses_stable_rare_event_probabilities() -> None:
     assert jnp.array_equal(result, expected)
 
 
+@pytest.mark.slow
 def test_binomial_logit_rng_preserves_rare_failures_beyond_float32_sigmoid() -> None:
     trials = 1_000_000
     logits = jnp.float32(17.0)
@@ -918,6 +949,7 @@ def test_binomial_logit_rng_preserves_rare_failures_beyond_float32_sigmoid() -> 
     assert jnp.allclose(jnp.mean(failures), trials * expected_failure_probability, rtol=0, atol=0.004)
 
 
+@pytest.mark.slow
 def test_binomial_logit_rng_handles_infinite_limits() -> None:
     trials = jnp.array([0, 5, 5])
     logits = jnp.array([jnp.inf, -jnp.inf, jnp.inf])
@@ -929,6 +961,7 @@ def test_binomial_logit_rng_handles_infinite_limits() -> None:
     assert jnp.all(result[:, 2] == 5)
 
 
+@pytest.mark.slow
 def test_binomial_logit_rng_matches_expected_means() -> None:
     trials = jnp.array([5.0, 20.0, 50.0])
     logits = jnp.array([-2.0, 0.0, 2.0])
@@ -938,6 +971,7 @@ def test_binomial_logit_rng_matches_expected_means() -> None:
     assert jnp.allclose(jnp.mean(samples, axis=0), trials * jax.nn.sigmoid(logits), rtol=0, atol=0.04)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "parameters"),
     [
@@ -954,6 +988,7 @@ def test_binomial_rngs_can_be_jitted(function, parameters) -> None:
     assert jnp.array_equal(result, expected)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("function", "parameters"),
     [

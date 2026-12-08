@@ -84,6 +84,7 @@ def test_student_t_logpdf_remains_finite_in_extreme_valid_tails() -> None:
     assert jnp.allclose(result, -250.12220807750055)
 
 
+@pytest.mark.slow
 def test_student_t_logpdf_handles_finite_subtraction_overflow() -> None:
     maximum = jnp.finfo(jnp.float32).max
     values = jnp.array([maximum, -maximum], dtype=jnp.float32)
@@ -205,6 +206,7 @@ def test_student_t_has_zero_finite_gradient_at_location() -> None:
     assert result == 0
 
 
+@pytest.mark.slow
 def test_student_t_has_correct_curvature_at_location() -> None:
     result = jax.grad(jax.grad(lambda value: student_t_logpdf(value, 5.0, 0.0, 1.0)))(jnp.float32(0))
 
@@ -244,6 +246,7 @@ def test_student_t_has_finite_gradient_through_scale_parameterization(
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 def test_student_t_can_be_vectorized_over_datasets() -> None:
     values = jnp.array([[-1.0, 0.0], [0.5, 2.0]])
     degrees = jnp.array([3.0, 8.0])
@@ -289,6 +292,7 @@ def test_student_t_rng_uses_broadcast_parameter_shape() -> None:
     assert result.shape == (4, 2, 3)
 
 
+@pytest.mark.slow
 def test_student_t_rng_matches_reference_central_coverage() -> None:
     samples = student_t_rng(jax.random.key(7), 5.0, 0.7, 1.3, sample_shape=(50_000,))
     standardized = jnp.abs((samples - 0.7) / 1.3)

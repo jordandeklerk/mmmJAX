@@ -32,6 +32,7 @@ def test_bernoulli_logpmf_matches_scipy_across_support_and_broadcasting() -> Non
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=0, equal_nan=True)
 
 
+@pytest.mark.slow
 def test_bernoulli_logpmf_matches_jax_on_binary_support() -> None:
     values = jnp.array([[0], [1]])
     probabilities = jnp.array([0.0, 0.2, 0.8, 1.0])

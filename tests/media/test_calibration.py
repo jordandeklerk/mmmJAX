@@ -62,6 +62,7 @@ def test_roi_coefficient_grouped_without_deviations_shares_one_coefficient():
     np.testing.assert_allclose(_weighted_total(response, scale, coefficient), roi * spend.sum(axis=(0, 1)), rtol=1e-5)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("effects", ["lognormal", "normal"])
 def test_roi_coefficient_deviations_vary_by_group_around_a_shared_center(effects):
     response, spend, roi, scale, deviations = _grouped_case()
@@ -128,6 +129,7 @@ def test_coefficients_compile_and_differentiate():
     np.testing.assert_allclose(gradient, expected, rtol=1e-4, atol=1e-6)
 
 
+@pytest.mark.slow
 def test_coefficients_hold_the_identity_tightly_in_float64():
     with jax.enable_x64(True):
         response, spend, roi, scale, deviations = _grouped_case()
@@ -151,6 +153,7 @@ def test_zero_exposure_leaves_no_finite_coefficient():
     assert not np.isfinite(coefficient[1])
 
 
+@pytest.mark.slow
 def test_lognormal_coefficients_and_gradients_match_the_unguarded_log_on_positive_exposures():
     response, _, _, scale, deviations = _grouped_case()
     contribution = jnp.array([40.0, 90.0, 25.0, 60.0])
@@ -176,6 +179,7 @@ def test_lognormal_coefficients_and_gradients_match_the_unguarded_log_on_positiv
         np.testing.assert_allclose(gradient, expected_gradient, rtol=1e-5, atol=1e-7)
 
 
+@pytest.mark.slow
 def test_lognormal_coefficients_keep_finite_gradients_when_a_group_never_sees_a_channel():
     response, spend, roi, scale, deviations = _grouped_case()
     # The second channel never runs in the first region, while its total across regions stays positive.
@@ -208,6 +212,7 @@ def test_lognormal_coefficients_keep_finite_gradients_when_a_group_never_sees_a_
         np.testing.assert_allclose(gradient, expected_gradient, rtol=1e-4, atol=1e-6)
 
 
+@pytest.mark.slow
 def test_lognormal_coefficient_jacobians_match_meridian_where_a_group_never_sees_a_channel():
     response, _, _, scale, deviations = _grouped_case()
     contribution = jnp.array([40.0, 90.0, 25.0, 60.0])

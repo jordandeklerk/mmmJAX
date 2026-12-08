@@ -6,6 +6,8 @@ import tomllib
 from importlib.metadata import version
 from pathlib import Path
 
+import pytest
+
 import mmmjax
 
 
@@ -13,6 +15,7 @@ def test_package_imports():
     assert mmmjax is not None
 
 
+@pytest.mark.slow
 def test_package_imports_on_matplotlib_without_rc_key_type():
     # matplotlib added RcKeyType in 3.11, so removing it stands in for the older releases the package allows
     script = "import matplotlib.typing\nvars(matplotlib.typing).pop('RcKeyType', None)\nimport mmmjax"

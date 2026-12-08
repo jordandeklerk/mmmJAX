@@ -38,6 +38,7 @@ def test_correlation_cholesky_transform_roundtrip_and_shape(dimension, batch_sha
     assert jnp.all(jnp.diagonal(factor, axis1=-2, axis2=-1) > 0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dimension", [2, 3, 4])
 def test_correlation_cholesky_adjustment_matches_free_coordinate_jacobian(dimension):
     declaration = CorrelationCholesky((dimension, dimension))

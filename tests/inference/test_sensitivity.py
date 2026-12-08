@@ -49,6 +49,7 @@ def _with(results, **groups):
     return tree
 
 
+@pytest.mark.slow
 def test_psense_summary_evaluates_the_priors_at_every_posterior_draw():
     results, priors, log_prior = _fit()
     expected = arviz_psense_summary(_with(results, log_prior=log_prior))
@@ -68,6 +69,7 @@ def test_psense_summary_reads_the_log_prior_of_results_without_priors():
     pd.testing.assert_frame_equal(summary, expected, rtol=0, atol=0)
 
 
+@pytest.mark.slow
 def test_psense_summary_scales_each_prior_on_its_own():
     results, priors, log_prior = _fit()
     alone = {

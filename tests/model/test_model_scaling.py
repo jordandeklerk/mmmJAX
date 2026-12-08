@@ -192,6 +192,7 @@ def test_reference_roles_are_scaled_snapshots_with_raw_spend_and_observation_per
         )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("grouped", [False, True])
 @pytest.mark.parametrize("mode", [None, False, True, "population"])
 def test_outcome_helpers_restore_levels_and_expose_only_marginal_scales(grouped, mode):

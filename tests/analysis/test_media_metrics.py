@@ -208,6 +208,7 @@ def _assert_closed_form(metrics, data, results, *, group="posterior", **options)
                     np.testing.assert_allclose(actual, expected, rtol=3e-5, atol=3e-5)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("group", ["prior", "posterior"])
 def test_media_metrics_selects_prior_or_posterior_draws_with_detailed_scaled_scenarios(group):
     data = _data(compound=True)

@@ -202,6 +202,7 @@ def test_public_sampling_replaces_manual_result_collection():
     assert not hasattr(mmmjax, "collect_results")
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "chain_method,mass_matrix", [("sequential", "diagonal"), ("vectorized", "diagonal"), ("sequential", "dense")]
 )
@@ -255,6 +256,7 @@ def test_normal_nuts_produces_reproducible_independent_chains(normal_model, chai
             assert isinstance(variable.data, np.ndarray)
 
 
+@pytest.mark.slow
 def test_dense_adaptation_learns_correlation_across_parameter_names(adaptation_metrics):
     location = np.array([-0.5, 0.7])
     covariance = np.array([[1.0, 0.85], [0.85, 1.5]])
@@ -283,6 +285,7 @@ def test_dense_adaptation_learns_correlation_across_parameter_names(adaptation_m
     assert not np.allclose(matrices[0], matrices[1])
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("named_axes", [False, True])
 def test_nuts_allows_parameters_named_after_sampler_diagnostics(named_axes):
     model = Model(
@@ -304,6 +307,7 @@ def test_nuts_allows_parameters_named_after_sampler_diagnostics(named_axes):
         np.testing.assert_array_equal(results["posterior"]["feature"], ["first", "second"])
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "chain_method,mass_matrix", [("sequential", "diagonal"), ("vectorized", "diagonal"), ("vectorized", "dense")]
 )
@@ -356,6 +360,7 @@ def test_default_initialization_and_keys_are_independent_per_chain(normal_model,
     assert call["progress"] is True
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("chunk_size,progress", [(1, False), (3, True), (20, False)])
 def test_chunk_and_progress_options_preserve_keys_initialization_and_result_groups(nuts_calls, chunk_size, progress):
     model, _ = _prepared_model()
@@ -385,6 +390,7 @@ def test_progress_requires_a_bool_before_initialization(normal_model, nuts_calls
     assert not nuts_calls
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "chain_method,mass_matrix", [("sequential", "diagonal"), ("vectorized", "diagonal"), ("vectorized", "dense")]
 )
@@ -404,6 +410,7 @@ def test_seeded_nuts_is_unchanged_by_chunk_boundaries_and_progress(normal_model,
         xr.testing.assert_identical(result, expected)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("chain_method", ["sequential", "vectorized"])
 @pytest.mark.parametrize("progress", [False, True])
 def test_nuts_chunks_preserve_draw_keys_warmup_counts_and_bounded_host_transfers(
@@ -477,6 +484,7 @@ def test_nuts_chunks_preserve_draw_keys_warmup_counts_and_bounded_host_transfers
         assert output.err == ""
 
 
+@pytest.mark.slow
 def test_native_progress_restores_scan_after_transfer_failure_and_repeated_calls(
     normal_model, progress_contexts, monkeypatch
 ):
@@ -506,6 +514,7 @@ def test_native_progress_restores_scan_after_transfer_failure_and_repeated_calls
     assert all(state.closed for state in progress_contexts)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("chain_method", ["sequential", "vectorized", "parallel"])
 def test_chain_methods_forward_options_without_changing_initialization_or_random_keys(nuts_calls, chain_method):
     model, _ = _prepared_model()
@@ -523,6 +532,7 @@ def test_chain_methods_forward_options_without_changing_initialization_or_random
         xr.testing.assert_identical(result[group], expected[group])
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("mass_matrix", ["diagonal", "dense"])
 def test_mass_matrix_options_preserve_keys_generation_and_labels(nuts_calls, mass_matrix):
     model, _ = _prepared_model()
@@ -580,6 +590,7 @@ def test_parallel_sampling_requires_enough_devices_before_evaluating_model(monke
     assert {name: os.environ.get(name) for name in configuration} == configuration
 
 
+@pytest.mark.slow
 def test_parallel_nuts_on_two_cpu_devices_preserves_targets_generation_and_labels():
     script = dedent(
         """
@@ -844,6 +855,7 @@ def test_explicit_constrained_initial_values_are_replicated_and_sampler_options_
     assert initial["location"] == 1.5
 
 
+@pytest.mark.slow
 def test_prepared_data_and_selected_generated_outputs_are_collected_automatically(nuts_calls):
     model, data = _prepared_model()
     result = sample(model, draws=4, warmup=5, chains=2, seed=7, initial_values={"intercept": 150.0})
@@ -876,6 +888,7 @@ def test_prepared_data_and_selected_generated_outputs_are_collected_automaticall
     assert not np.array_equal(predictions[:, 0], predictions[:, 1])
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("batch_size", [1, 4, 64])
 def test_sampling_collects_log_prior_without_sampling_jacobian(nuts_calls, batch_size):
     prior = Prior(lognormal, location=0.0, scale=1.0)
@@ -910,6 +923,7 @@ def test_sampling_collects_log_prior_without_sampling_jacobian(nuts_calls, batch
     assert len(nuts_calls) == 1
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("batch_size", [1, 4, 64])
 def test_sampling_batches_preserve_seeded_draws_generation_and_labels(nuts_calls, batch_size):
     model, _ = _prepared_model()
@@ -948,6 +962,7 @@ def test_sampling_batches_preserve_seeded_draws_generation_and_labels(nuts_calls
         assert isinstance(result[group][name].data, np.ndarray)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("batch_size", [1, 4, 64])
 def test_sampling_batches_keep_constrained_event_shapes_and_exact_draw_keys(nuts_calls, batch_size):
     model = Model(
@@ -1037,6 +1052,7 @@ def test_generation_can_be_disabled_without_executing_the_callback(nuts_calls, b
     assert set(result.children) == {"posterior", "sample_stats", "unconstrained_posterior", "sampling_state"}
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("generate", [False, True])
 def test_auxiliary_inputs_keep_evaluated_values_and_experiment_labels(nuts_calls, generate):
     _, data = _prepared_model()
@@ -1171,6 +1187,7 @@ def test_generated_dimension_overrides_take_precedence(nuts_calls):
     np.testing.assert_array_equal(result["posterior_predictive"]["custom"], ["early", "late"])
 
 
+@pytest.mark.slow
 def test_predictive_outputs_use_declared_observation_order(nuts_calls):
     data = prepare_data(pd.DataFrame({"week": [1, 2], "sales": [3.0, 4.0]}), time="week", outcome="sales")
     model = Model(
@@ -1196,6 +1213,7 @@ def test_missing_labeled_generated_output_is_reported_before_sampling(nuts_calls
     assert not nuts_calls
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("group_specific", [False, True])
 def test_explicit_media_and_fourier_parameters_retain_declared_axes(nuts_calls, group_specific):
     data = prepare_data(
@@ -1440,6 +1458,7 @@ def test_seed_requires_a_nonnegative_32_bit_integer(normal_model, nuts_calls, va
     assert not nuts_calls
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("seed", [2**32 - 1, np.uint32(2**32 - 1), np.int64(2**32 - 1)])
 def test_largest_seed_gives_the_same_chain_keys_in_both_precisions(nuts_calls, seed):
     sampling_key = jax.random.split(jax.random.key(2**32 - 1), 4)[1]
@@ -1488,6 +1507,7 @@ def test_initial_values_near_zero_on_nonzero_bounds_are_accepted(nuts_calls, par
     assert len(nuts_calls) == 1
 
 
+@pytest.mark.slow
 def test_nuts_samples_correlation_factors_with_labeled_matrix_axes():
     model = Model(
         parameters={"factor": CorrelationCholesky(dims=("effect", "effect_to"))},
@@ -1535,6 +1555,7 @@ def test_initial_simplex_values_cannot_be_renormalized_or_discarded(nuts_calls, 
     assert not nuts_calls
 
 
+@pytest.mark.slow
 def test_valid_single_category_simplex_is_kept_with_other_free_parameters(nuts_calls):
     model = Model(
         parameters={"weights": Simplex((1,)), "location": Real()},
@@ -1582,6 +1603,7 @@ def _saved_model(**options):
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("batch_size", [1, 4, 64])
 def test_sampling_collects_returned_transformed_quantities(nuts_calls, batch_size):
     model = _saved_model()
@@ -1632,6 +1654,7 @@ def test_outputs_stored_as_outcome_require_its_shape(nuts_calls, block, group):
     assert not nuts_calls
 
 
+@pytest.mark.slow
 def test_generated_dims_let_an_outcome_output_take_another_shape(nuts_calls):
     model = _saved_model(
         generated_quantities=lambda key, mu: {"predictive": mu[:2]},
@@ -1643,6 +1666,7 @@ def test_generated_dims_let_an_outcome_output_take_another_shape(nuts_calls):
     assert results["posterior_predictive"]["outcome"].dims == ("chain", "draw", "subset")
 
 
+@pytest.mark.slow
 def test_named_outputs_keep_their_own_shape(nuts_calls):
     model = _saved_model(
         generated_quantities=lambda key, outcome, mu: {
@@ -1716,6 +1740,7 @@ def test_generate_false_does_not_trace_generated_quantities(nuts_calls):
     assert len(nuts_calls) == 1
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "chain_method,mass_matrix",
     [("sequential", "diagonal"), ("vectorized", "diagonal"), ("sequential", "dense"), ("vectorized", "dense")],
@@ -1762,6 +1787,7 @@ def test_continuation_matches_one_run_without_reinitializing_or_adapting(monkeyp
             assert value.data.flags.writeable
 
 
+@pytest.mark.slow
 def test_continuation_preserves_generated_streams_saved_quantities_and_prepared_labels():
     data = prepare_data(
         pd.DataFrame({"week": [10, 11, 12], "sales": [1.0, 2.0, 3.0], "price": [0.1, 0.2, 0.3]}),
@@ -1823,6 +1849,7 @@ def test_continuation_preserves_generated_streams_saved_quantities_and_prepared_
         assert "draw" not in combined[group].dims
 
 
+@pytest.mark.slow
 def test_continuation_preserves_prepared_inputs_in_wrapped_models():
     data = prepare_data(
         pd.DataFrame({"week": [10, 11, 12], "sales": [1.0, 2.0, 3.0]}),
@@ -1856,6 +1883,7 @@ def test_continuation_preserves_prepared_inputs_in_wrapped_models():
     assert continued["sampling_state"].attrs["completed_draws"] == 7
 
 
+@pytest.mark.slow
 def test_continuation_leaves_supplied_results_unchanged_and_repeats_from_them():
     inputs = {"center": np.array([0.0, 0.5])}
     model = Model(
@@ -1886,6 +1914,7 @@ def test_continuation_leaves_supplied_results_unchanged_and_repeats_from_them():
     assert extended["sampling_state"].attrs["completed_draws"] == 8
 
 
+@pytest.mark.slow
 def test_continuation_resumes_from_results_rebuilt_from_plain_data(normal_model):
     options = {"data": 0.0, "warmup": 60, "chains": 2, "seed": 5, "progress": False}
     full = sample(normal_model, draws=6, **options)
@@ -1938,6 +1967,7 @@ def test_continuation_restores_results_saved_without_a_key_implementation(normal
     assert continued["sampling_state"].attrs["key_impl"] == impl
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "select",
     [lambda results: results.isel(chain=[0, 2]), lambda results: results.sel(chain=[0, 2])],
@@ -1959,6 +1989,7 @@ def test_continuation_of_selected_chains_keeps_their_labels_and_random_streams(n
         xr.testing.assert_identical(kept[group].to_dataset(), full[group].to_dataset().sel(chain=[0, 2]))
 
 
+@pytest.mark.slow
 def test_unconstrained_draws_are_saved_by_default_and_grow_with_continuation(nuts_calls):
     model = Model(
         parameters={"scale": Positive((2,)), "weights": Simplex((3,))},
@@ -1988,6 +2019,7 @@ def test_unconstrained_draws_are_saved_by_default_and_grow_with_continuation(nut
         sample(model, draws=2, warmup=3, chains=2, save_unconstrained="yes", progress=False)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("mass_matrix", ["diagonal", "dense"])
 def test_result_dimensions_never_share_a_name_with_a_child_group(normal_model, mass_matrix):
     # netCDF writes dimensions beside child groups. A shared name makes results impossible to save.
@@ -1997,6 +2029,7 @@ def test_result_dimensions_never_share_a_name_with_a_child_group(normal_model, m
         assert not set(node.dims) & set(node.children), node.path
 
 
+@pytest.mark.slow
 def test_continuation_coordinate_edits_do_not_change_other_results():
     data = prepare_data(
         pd.DataFrame(
@@ -2047,6 +2080,7 @@ def test_continuation_coordinate_edits_do_not_change_other_results():
     assert combined["sampling_state"].attrs["completed_draws"] == 5
 
 
+@pytest.mark.slow
 def test_continuation_keeps_generation_disabled_and_only_shows_retained_progress(progress_contexts):
     def forbidden_generate(key, data, location):
         raise AssertionError("Disabled generation must remain disabled during continuation")
@@ -2064,6 +2098,7 @@ def test_continuation_keeps_generation_disabled_and_only_shows_retained_progress
     assert all(context.closed for context in progress_contexts)
 
 
+@pytest.mark.slow
 def test_continuation_rejects_invalid_results_counts_and_sampling_changes_before_execution(normal_model, monkeypatch):
     result = sample(normal_model, data=0.0, draws=2, warmup=60, chains=1, seed=11, progress=False)
 
@@ -2170,6 +2205,7 @@ def _rebuilt_model(change=None):
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("change", ["renamed", "added", "reshaped", "dropped"])
 def test_continuation_rejects_a_model_with_different_generated_outputs(nuts_calls, change):
     result = sample(_rebuilt_model(), draws=2, warmup=3, chains=2, seed=3, progress=False)
@@ -2190,6 +2226,7 @@ def test_continuation_rejects_a_model_with_different_data(nuts_calls, change):
     assert len(nuts_calls) == 1
 
 
+@pytest.mark.slow
 def test_continuation_accepts_a_rebuilt_model_within_one_rounding_step_of_stored_data(nuts_calls):
     result = sample(_rebuilt_model(), draws=2, warmup=3, chains=2, seed=3, progress=False)
     controls = result["constant_data"]["controls"].values
@@ -2200,6 +2237,7 @@ def test_continuation_accepts_a_rebuilt_model_within_one_rounding_step_of_stored
     assert continued["posterior"].sizes["draw"] == 4
 
 
+@pytest.mark.slow
 def test_prepared_models_reject_data_when_continuing():
     model, _ = _prepared_model()
     result = sample(model, draws=2, warmup=60, chains=1, seed=3, progress=False)

@@ -44,6 +44,7 @@ def _normal(value, scale=1.0):
     return (-0.5 * (np.asarray(value, dtype=np.float64) / scale) ** 2 - np.log(scale) - 0.5 * np.log(2 * np.pi)).sum()
 
 
+@pytest.mark.slow
 def test_reference_inputs_and_unit_helpers_compose_through_all_callbacks_without_density_adjustments():
     raw = _data()
     scaling = fit_data_scaling(raw, scale_outcome=True)

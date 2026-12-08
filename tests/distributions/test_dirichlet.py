@@ -16,6 +16,7 @@ def test_dirichlet_logpdf_matches_known_value() -> None:
     assert jnp.allclose(result, jnp.log(2.0))
 
 
+@pytest.mark.slow
 def test_two_component_dirichlet_matches_beta() -> None:
     values = jnp.array([0.1, 0.4, 0.8])
     simplexes = jnp.stack((values, 1 - values), axis=-1)
@@ -65,6 +66,7 @@ def test_dirichlet_returns_scalar_sum() -> None:
     assert jnp.allclose(result, 2 * jnp.log(2.0))
 
 
+@pytest.mark.slow
 def test_dirichlet_rng_uses_distribution_sampler() -> None:
     key = jax.random.key(31)
     concentration = jnp.array([[0.5, 1.5, 2.5], [3.0, 2.0, 1.0]])
@@ -76,6 +78,7 @@ def test_dirichlet_rng_uses_distribution_sampler() -> None:
     assert jnp.array_equal(result, expected)
 
 
+@pytest.mark.slow
 def test_dirichlet_rng_preserves_sample_batch_and_event_axes() -> None:
     concentration = jnp.linspace(0.5, 2.0, 2 * 465).reshape(2, 465)
 
@@ -91,6 +94,7 @@ def test_dirichlet_rng_preserves_sample_batch_and_event_axes() -> None:
     np.testing.assert_allclose(jnp.sum(result, axis=-1), 1, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_dirichlet_rng_matches_analytic_moments() -> None:
     sample_size = 30_000
     concentration = jnp.array([2.0, 3.0, 5.0])
@@ -120,6 +124,7 @@ def test_dirichlet_rng_matches_analytic_moments() -> None:
     assert np.all(np.abs(sample_covariance - expected_covariance) <= 6 * covariance_standard_error)
 
 
+@pytest.mark.slow
 def test_dirichlet_rng_stays_on_simplex_for_tiny_concentrations() -> None:
     samples = dirichlet_rng(
         jax.random.key(0),
@@ -156,6 +161,7 @@ def test_dirichlet_rng_marks_an_invalid_event_as_nan() -> None:
     assert jnp.all(jnp.isnan(result[:, 1:]))
 
 
+@pytest.mark.slow
 def test_dirichlet_rng_supports_jit_and_vmap_over_keys() -> None:
     concentration = jnp.array([0.5, 1.5, 2.5])
     keys = jax.random.split(jax.random.key(0), 3)
@@ -178,6 +184,7 @@ def test_single_component_dirichlet_rng_returns_one() -> None:
     assert jnp.array_equal(result, jnp.ones((8, 1)))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("dtype", [jnp.float16, jnp.bfloat16])
 def test_dirichlet_rng_uses_float32_for_low_precision_inputs(dtype) -> None:
     result = dirichlet_rng(
@@ -222,6 +229,7 @@ def test_dirichlet_logpdf_broadcasts_leading_axes() -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_dirichlet_logpdf_gradients_match_analytic_result() -> None:
     value = jnp.array([0.2, 0.3, 0.5])
     concentration = jnp.array([2.5, 3.5, 4.5])
@@ -239,6 +247,7 @@ def test_dirichlet_logpdf_gradients_match_analytic_result() -> None:
     np.testing.assert_allclose(concentration_gradient, expected_concentration_gradient, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_dirichlet_logpdf_is_stable_for_concentrated_large_simplex() -> None:
     event_size = 465
     value = jnp.full((event_size,), 1 / event_size, dtype=jnp.float32)
@@ -271,6 +280,7 @@ def test_dirichlet_logpdf_is_stable_below_component_cutoff() -> None:
     np.testing.assert_allclose(result, expected, rtol=2e-7)
 
 
+@pytest.mark.slow
 def test_concentrated_two_component_dirichlet_matches_beta() -> None:
     value = jnp.asarray(0.5001000165939331, dtype=jnp.float32)
     concentration = jnp.array([1e8, 1e8], dtype=jnp.float32)
@@ -301,6 +311,7 @@ def test_concentrated_two_component_dirichlet_matches_beta() -> None:
     np.testing.assert_allclose(dirichlet_gradient, beta_gradient, rtol=3e-7)
 
 
+@pytest.mark.slow
 def test_dirichlet_logpdf_has_correct_second_derivatives() -> None:
     value = jnp.array([0.2, 0.3, 0.5])
     concentration = jnp.array([20.0, 30.0, 50.0])
@@ -339,6 +350,7 @@ def test_dirichlet_logpdf_has_correct_second_derivatives() -> None:
     )
 
 
+@pytest.mark.slow
 def test_dirichlet_logpdf_handles_concentration_sum_overflow() -> None:
     maximum = jnp.finfo(jnp.float32).max
     value = jnp.array([0.5, 0.5])
@@ -357,6 +369,7 @@ def test_dirichlet_logpdf_handles_concentration_sum_overflow() -> None:
     np.testing.assert_allclose(gradient, expected_gradient, rtol=3e-6)
 
 
+@pytest.mark.slow
 def test_dirichlet_logpdf_mixes_standard_and_stable_batches_under_vmap() -> None:
     values = jnp.array(
         [
@@ -412,6 +425,7 @@ def test_dirichlet_logpdf_uses_stable_finite_boundary_limit() -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6)
 
 
+@pytest.mark.slow
 def test_dirichlet_logpdf_preserves_defined_boundary_derivatives() -> None:
     value = jnp.array([0.0, 0.5, 0.5])
     concentration = jnp.array([1.0, 1e8, 1e8])
@@ -453,6 +467,7 @@ def test_dirichlet_logpdf_preserves_defined_boundary_derivatives() -> None:
     )
 
 
+@pytest.mark.slow
 def test_dirichlet_logpdf_boundary_jvp_is_zero_preserving_below_cutoff() -> None:
     value = jnp.array([0.0, 1.0])
     concentration = jnp.array([1.0, 2.0])
@@ -473,6 +488,7 @@ def test_dirichlet_logpdf_boundary_jvp_is_zero_preserving_below_cutoff() -> None
     np.testing.assert_allclose(positive_concentration_tangent, 0.5, rtol=3e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("first_concentration", [0.5, 2.0])
 def test_nonfinite_dirichlet_boundary_gradients_match_beta(first_concentration: float) -> None:
     value = jnp.array([0.0, 1.0])
@@ -530,6 +546,7 @@ def test_dirichlet_logpdf_rejects_invalid_concentration_before_support_check() -
     assert jnp.all(jnp.isnan(result))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("concentration", [0.5, 1.0, 2.0, 1e8])
 def test_single_component_dirichlet_has_zero_log_density(concentration: float) -> None:
     value = jnp.ones((1,))
@@ -553,6 +570,7 @@ def test_dirichlet_logpdf_handles_empty_batch() -> None:
     assert dirichlet(jnp.empty((0, 3)), jnp.ones(3)) == 0
 
 
+@pytest.mark.slow
 def test_dirichlet_logpdf_integrates_with_large_simplex_parameterization() -> None:
     parameterization = Simplex(shape=(8, 465))
     position = parameterization.initialize(jax.random.key(0))

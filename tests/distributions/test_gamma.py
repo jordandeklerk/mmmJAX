@@ -45,6 +45,7 @@ def test_gamma_logpdf_matches_scipy_reference_grid() -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_gamma_logpdf_gradients_match_analytic_reference_grid() -> None:
     values = np.array([1e-4, 0.2, 1.0, 3.0, 100.0], dtype=np.float32)
     shapes = np.array([0.2, 1.0, 2.5, 8.0, 50.0], dtype=np.float32)
@@ -113,6 +114,7 @@ def test_gamma_log_probabilities_match_scipy(function, reference) -> None:
     np.testing.assert_allclose(result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 def test_gamma_log_probabilities_broadcast_arguments() -> None:
     values = jnp.array([[0.25], [2.0]])
     shapes = jnp.array([0.5, 1.0, 3.0])
@@ -126,6 +128,7 @@ def test_gamma_log_probabilities_broadcast_arguments() -> None:
     assert jnp.allclose(jnp.logaddexp(log_cdf, log_survival), 0, atol=2e-6)
 
 
+@pytest.mark.slow
 def test_gamma_log_probabilities_enforce_support_and_endpoints() -> None:
     values = jnp.array([-jnp.inf, -1.0, -0.0, 0.0, jnp.inf, jnp.nan])
 
@@ -140,6 +143,7 @@ def test_gamma_log_probabilities_enforce_support_and_endpoints() -> None:
     assert jnp.isnan(log_survival[5])
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [gamma_logcdf, gamma_logsf])
 def test_gamma_log_probabilities_reject_invalid_parameters(function) -> None:
     invalid = jnp.array([0.0, -1.0, jnp.inf, jnp.nan])
@@ -151,6 +155,7 @@ def test_gamma_log_probabilities_reject_invalid_parameters(function) -> None:
     assert jnp.all(jnp.isnan(invalid_rates))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("function", [gamma_logcdf, gamma_logsf])
 def test_gamma_log_probability_gradients_match_public_jax(function) -> None:
     arguments = (jnp.float32(1.25), jnp.float32(2.5), jnp.float32(1.7))
@@ -183,6 +188,7 @@ def test_gamma_logcdf_remains_finite_below_float32_probability_range() -> None:
     np.testing.assert_allclose(compiled_result, expected, rtol=3e-6, atol=3e-5)
 
 
+@pytest.mark.slow
 def test_gamma_logcdf_deep_tail_gradients_match_scipy() -> None:
     value = np.float32(1e-5)
     shape = np.float32(20.0)
@@ -210,6 +216,7 @@ def test_gamma_logcdf_deep_tail_gradients_match_scipy() -> None:
         assert jnp.allclose(gradients[2], expected_rate, rtol=1e-5, atol=0)
 
 
+@pytest.mark.slow
 def test_gamma_logsf_remains_finite_below_float32_probability_range() -> None:
     values = np.array([96.0, 108.0, 112.0, 128.0, 256.0], dtype=np.float32)
     shapes = np.array([8.0, 8.0, 8.0, 8.0, 32.0], dtype=np.float32)
@@ -227,6 +234,7 @@ def test_gamma_logsf_remains_finite_below_float32_probability_range() -> None:
     np.testing.assert_allclose(compiled_result, expected, rtol=3e-6, atol=3e-5)
 
 
+@pytest.mark.slow
 def test_gamma_logsf_deep_tail_gradients_match_scipy() -> None:
     value = np.float32(256.0)
     shape = np.float32(32.0)
@@ -254,6 +262,7 @@ def test_gamma_logsf_deep_tail_gradients_match_scipy() -> None:
         assert jnp.allclose(gradients[2], expected_rate, rtol=1e-5, atol=0)
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not jax.enable_x64.value, reason="JAX 64-bit mode is disabled")
 @pytest.mark.parametrize(
     ("function", "value", "shape", "expected", "expected_gradients"),
@@ -298,6 +307,7 @@ def test_gamma_log_probabilities_match_deep_float64_references(
             assert jnp.allclose(gradient, expected_gradient, rtol=5e-11, atol=0)
 
 
+@pytest.mark.slow
 def test_gamma_homogeneous_ordinary_batch_matches_independent_references() -> None:
     values = jnp.linspace(0.05, 2.0, 12, dtype=jnp.float32).reshape(4, 3)
     shapes = jnp.array([0.2, 2.5, 7.5], dtype=jnp.float32)
@@ -359,6 +369,7 @@ def test_gamma_logpdf_handles_cancellation_at_ordinary_shapes() -> None:
     np.testing.assert_allclose(compiled_result, expected, rtol=3e-6, atol=3e-6)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     ("shape_value", "rate_value", "mode_direction"),
     [
@@ -474,6 +485,7 @@ def test_gamma_logpdf_remains_accurate_for_concentrated_shape() -> None:
     )
 
 
+@pytest.mark.slow
 def test_gamma_logpdf_preserves_displacement_near_large_shape_mode() -> None:
     value = jnp.float32(1.000100016593933)
     shape = jnp.float32(1e8)
@@ -520,6 +532,7 @@ def test_gamma_with_unit_shape_matches_exponential() -> None:
     assert jnp.allclose(result, exponential_logpdf(values, rate))
 
 
+@pytest.mark.slow
 def test_gamma_is_differentiable_with_respect_to_value() -> None:
     values = jnp.array([0.25, 1.0, 3.0])
     shape = 2.5
@@ -531,6 +544,7 @@ def test_gamma_is_differentiable_with_respect_to_value() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 def test_gamma_is_differentiable_with_respect_to_shape() -> None:
     values = jnp.array([0.25, 1.0, 3.0])
 
@@ -539,6 +553,7 @@ def test_gamma_is_differentiable_with_respect_to_shape() -> None:
     assert jnp.allclose(result, -0.8052672412009992)
 
 
+@pytest.mark.slow
 def test_gamma_is_differentiable_with_respect_to_rate() -> None:
     values = jnp.array([0.25, 1.0, 3.0])
 
@@ -547,6 +562,7 @@ def test_gamma_is_differentiable_with_respect_to_rate() -> None:
     assert jnp.allclose(result, 0.16176470588235325)
 
 
+@pytest.mark.slow
 def test_gamma_logpdf_supports_higher_order_differentiation() -> None:
     parameters = jnp.array([1.0, 2.5, 1.7], dtype=jnp.float32)
     expected = jnp.array(
@@ -585,6 +601,7 @@ def test_gamma_logpdf_gradients_propagate_invalid_inputs(arguments) -> None:
     assert jnp.all(jnp.isnan(jnp.asarray(gradients)))
 
 
+@pytest.mark.slow
 def test_gamma_can_be_vectorized_over_datasets() -> None:
     values = jnp.array([[0.25, 1.0], [0.5, 2.0]])
     shapes = jnp.array([1.5, 3.0])
@@ -596,6 +613,7 @@ def test_gamma_can_be_vectorized_over_datasets() -> None:
     assert jnp.allclose(result, expected)
 
 
+@pytest.mark.slow
 def test_gamma_rng_uses_distribution_sampler() -> None:
     key = jax.random.key(42)
     shapes = jnp.array([0.5, 2.5], dtype=jnp.float32)
@@ -609,6 +627,7 @@ def test_gamma_rng_uses_distribution_sampler() -> None:
     assert jnp.all(result >= 0)
 
 
+@pytest.mark.slow
 def test_gamma_rng_uses_broadcast_parameter_shape() -> None:
     shapes = jnp.ones((2, 1))
     rates = jnp.ones(3)
@@ -618,6 +637,7 @@ def test_gamma_rng_uses_broadcast_parameter_shape() -> None:
     assert result.shape == (4, 2, 3)
 
 
+@pytest.mark.slow
 def test_gamma_rng_matches_distribution_moments() -> None:
     samples = gamma_rng(jax.random.key(7), 4.0, 2.0, sample_shape=(50_000,))
 

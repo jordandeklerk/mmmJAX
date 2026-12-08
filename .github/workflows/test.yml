@@ -13,9 +13,13 @@ concurrency:
   group: test-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# A pull request leaves out the tests marked slow so its checks finish in minutes, and a push to main runs them all
+env:
+  TEST_SUITE: ${{ github.event_name == 'push' && 'full' || 'core' }}
+
 jobs:
-  pixi:
-    name: pixi (locked environments)
+  lint:
+    name: lint and types
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,7 +36,6 @@ jobs:
           environments: >-
             dev
             check
-            docs
             benchmark
       - name: Build package
         run: pixi run --frozen -e dev package
@@ -40,10 +43,32 @@ jobs:
         run: pixi run --frozen -e check lint
       - name: Run type checks
         run: pixi run --frozen -e check typecheck
-      - name: Build documentation
-        run: pixi run --frozen -e docs docs
       - name: Check benchmark discovery
         run: pixi run --frozen -e benchmark spin asv check -E existing
+
+  # The docs build is the slowest single step, so it runs beside the other checks instead of after them
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Pixi
+        uses: prefix-dev/setup-pixi@f00437f565399d418b0acc85936d12c1fb668347 # v0.10.1
+        with:
+          pixi-version: v0.64.0
+          cache: true
+          cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
+          frozen: true
+          environments: docs
+      - name: Build documentation
+        run: pixi run --frozen -e docs docs
+        env:
+          # Each page compiles the same model in a kernel of its own, so the pages share what one has compiled
+          JAX_COMPILATION_CACHE_DIR: ${{ runner.temp }}/jax
+          JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS: "0"
 
   pixi-test:
     name: pixi tests (group ${{ matrix.group }}/3)
@@ -92,7 +117,8 @@ jobs:
       JAX_ENABLE_X64: ${{ matrix.config.x64 }}
       TEST_SPLITS: "3"
       TEST_GROUP: ${{ matrix.group }}
-      TEST_COVERAGE: ${{ matrix.config.python-version == '3.12' && matrix.config.x64 == 'false' }}
+      # Coverage counts the slow tests too, so only the full run on main records it
+      TEST_COVERAGE: ${{ github.event_name == 'push' && matrix.config.python-version == '3.12' && matrix.config.x64 == 'false' }}
     strategy:
       fail-fast: false
       matrix:

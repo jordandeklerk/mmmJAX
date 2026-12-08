@@ -170,6 +170,7 @@ def test_prepared_configuration_is_immutable():
             setattr(config, attribute, value)
 
 
+@pytest.mark.slow
 def test_preparation_and_weighted_curves_preserve_time_reference_and_units():
     time = np.array([-3.0, -1.5, 0.0, 2.75, 5.0], dtype=np.float32)
     for covariance in _COVARIANCES:
@@ -781,6 +782,7 @@ def test_explicit_hsgp_density_counts_priors_and_positive_jacobians_once():
     assert all(np.isfinite(value).all() for value in gradient.values())
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("channel_specific", [False, True])
 def test_explicit_hsgp_prior_and_scenario_replay_preserve_axes_and_frozen_centering(channel_specific):
     training = _channel_data([0.0, 1.0, 3.0], groups=("west", "east"))
@@ -864,6 +866,7 @@ def test_explicit_hsgp_prior_and_scenario_replay_preserve_axes_and_frozen_center
         )
 
 
+@pytest.mark.slow
 def test_channel_specific_hsgp_is_a_fixed_time_multiplier_during_media_response_interventions():
     frame = pl.DataFrame(
         {
