@@ -3240,6 +3240,39 @@ def test_prepare_panel_uses_observed_order_for_categorical_groups(backend):
     assert result.schema == original_schema
 
 
+@pytest.mark.parametrize("backend", ["pandas", "pandas_ordered", "polars"])
+def test_prepare_data_orders_categorical_periods_by_label(backend):
+    weeks = ["2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26"]
+    categories = weeks[::-1]
+    if backend == "polars":
+        source = pl.DataFrame({"week": pl.Series(weeks, dtype=pl.Enum(categories)), "sales": [1.0, 2.0, 3.0, 4.0]})
+    else:
+        labels = pd.Categorical(weeks, categories=categories, ordered=backend == "pandas_ordered")
+        source = pd.DataFrame({"week": labels, "sales": [1.0, 2.0, 3.0, 4.0]})
+
+    data = prepare_data(source, time="week", outcome="sales")
+
+    assert data.time_values == tuple(weeks)
+    np.testing.assert_array_equal(data.arrays["outcome"], [1.0, 2.0, 3.0, 4.0])
+    assert data.frequency == "weekly"
+
+
+def test_prepare_panel_orders_categorical_periods_by_label_within_groups():
+    weeks = ["2026-01-05", "2026-01-12"]
+    columns = {"week": weeks * 2, "geo": ["east", "east", "west", "west"], "sales": [1, 2, 3, 4]}
+    source = pl.DataFrame(columns).with_columns(pl.col("week").cast(pl.Enum(weeks[::-1])))
+    original_schema = nw.from_native(source).schema
+
+    result = _prepare_panel(source, time="week", groups=["geo"], values=["sales"])
+
+    assert result.to_dict(as_series=False) == {
+        "week": ["2026-01-05", "2026-01-05", "2026-01-12", "2026-01-12"],
+        "geo": ["east", "west", "east", "west"],
+        "sales": [1, 3, 2, 4],
+    }
+    assert result.schema == original_schema
+
+
 @pytest.mark.parametrize("groups", ["geo", None, 1])
 def test_prepare_panel_rejects_invalid_group_declarations(groups):
     with pytest.raises(TypeError, match="groups must be a sequence of column names"):

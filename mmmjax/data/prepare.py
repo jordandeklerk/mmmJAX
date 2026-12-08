@@ -1161,8 +1161,13 @@ def _prepare_panel(
     selected = _prepare_frame(frame, keys=[time, *groups], values=values)
     if frequency is not None:
         _validate_calendar(selected.get_column(time).unique().to_list(), time=time, frequency=frequency)
+    # A categorical column sorts by its category order, so its periods sort by their labels like any other strings
+    categorical = selected.schema[time] in (nw.Categorical, nw.Enum)
+    labels = nw.col(time).cast(nw.String) if categorical else nw.col(time)
+    period = nw.generate_temporary_column_name(n_bytes=8, columns=selected.columns)
+    labeled = selected.with_columns(labels.alias(period))
     if not groups:
-        return selected.sort(time)
+        return labeled.sort(period).select(selected.columns)
 
     series = selected.select(groups).unique(keep="first", maintain_order=True)
     n_times = selected.get_column(time).n_unique()
@@ -1175,9 +1180,9 @@ def _prepare_panel(
         )
 
     # Sorting by an explicit rank avoids backend-specific ordering of categorical labels
-    rank = nw.generate_temporary_column_name(n_bytes=8, columns=selected.columns)
+    rank = nw.generate_temporary_column_name(n_bytes=8, columns=labeled.columns)
     series = series.with_row_index(rank)
-    return selected.join(series, on=list(groups), how="left").sort([time, rank]).select(selected.columns)
+    return labeled.join(series, on=list(groups), how="left").sort([period, rank]).select(selected.columns)
 
 
 def _prepare_frame(
