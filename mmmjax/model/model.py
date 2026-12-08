@@ -528,6 +528,9 @@ class Model:
         scenario dates must follow its calendar without gaps. Training
         prepared with ``frequency=None`` leaves scenario dates unchecked.
 
+        A parameter declared over ``time`` or ``media_time`` has one value per
+        training period, so data that covers other periods raises ``ValueError``.
+
         Parameters
         ----------
         data : dataframe-like or PreparedData
@@ -576,6 +579,17 @@ class Model:
                 _validate_calendar_contiguity(data.media_time_values, anchor=anchor, time=column, frequency=frequency)
 
         aligned = data._align_to(training.layout)
+        for axis, periods, trained in (
+            ("time", aligned.time_values, training.time_values),
+            ("media_time", aligned.media_time_values, training.media_time_values),
+        ):
+            # A parameter over time holds one value per training period, so other periods would reuse them by position
+            names = sorted(name for name, axes in self._result_dims.items() if axis in axes)
+            if names and tuple(periods) != tuple(trained):
+                raise ValueError(
+                    f"Parameters {names} are declared over {axis!r} and have values only for the training periods. "
+                    "Supply data that covers the same periods as the training data"
+                )
         if training.scaling is not None:
             if aligned._scaling is not training.scaling:
                 aligned = training.scaling.transform(aligned)

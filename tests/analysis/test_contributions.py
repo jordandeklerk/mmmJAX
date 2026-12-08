@@ -467,6 +467,28 @@ def test_contributions_evaluate_new_data_with_training_baselines_and_scenario_ex
     _assert_closed_form(result, scenario, results, baselines=training_levels)
 
 
+def test_contributions_reject_new_periods_for_parameters_declared_over_time():
+    def frame(weeks):
+        return pl.DataFrame({"week": weeks, "video": [1.0] * 4, "video_cost": [2.0] * 4, "sales": [10.0] * 4})
+
+    selection = {"time": "week", "outcome": "sales", "media": ["video"], "spend": ["video_cost"]}
+    training = prepare_data(frame([0, 1, 2, 3]), **selection)
+    model = Model(
+        parameters={"weekly_effect": Real(dims="time")},
+        log_density=lambda expected: jnp.sum(expected),
+        data=training,
+        transformed_parameters=lambda media, weekly_effect: {"expected": media[:, 0] * weekly_effect},
+    )
+    draws = np.broadcast_to(np.array([1.0, 2.0, 3.0, 4.0], dtype=np.float32), (1, 2, 4))
+    results = _collect_results({"weekly_effect": draws}, data=training, dims={"weekly_effect": ("time",)})
+
+    with pytest.raises(ValueError, match=r"\['weekly_effect'\] are declared over 'time'"):
+        contributions(model, results, quantity="expected", new_data=frame([10, 11, 12, 13]))
+
+    same_periods = contributions(model, results, quantity="expected", new_data=frame([0, 1, 2, 3]), by="time")
+    np.testing.assert_allclose(same_periods["reference_response"].values[0, 0], [1.0, 2.0, 3.0, 4.0])
+
+
 @pytest.mark.parametrize("group", ["prior", "posterior"])
 def test_contributions_select_prior_or_posterior_draws(group):
     data = _data()
